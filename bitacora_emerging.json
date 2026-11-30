@@ -1,12 +1,7 @@
 {
     "capital_inicial": 121455.08,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -959.443094850342,
     "posiciones": [
-        {
-            "ticker": "SHOP",
-            "precio_entrada": 141.78,
-            "acciones": 171.3289
-        },
         {
             "ticker": "PLTR",
             "precio_entrada": 172.17,
@@ -51,7 +46,8 @@
         "[14:37:43] 🛡️ SL (-1.00%): U a -5.70% ($-1385.01 USD).",
         "[14:37:43] 🛡️ SL (-1.00%): PLTR a -5.17% ($-1254.67 USD).",
         "[14:37:43] 🛡️ SL (-1.00%): TSLA a -5.37% ($-1303.22 USD).",
-        "[14:37:43] 🛡️ SL (-1.00%): SHOP a -5.29% ($-1283.95 USD)."
+        "[14:37:43] 🛡️ SL (-1.00%): SHOP a -5.29% ($-1283.95 USD).",
+        "[15:13:10] 🛡️ SL (-1.00%): SHOP a -3.95% ($-959.44 USD)."
     ],
     "ultimo_cierre_automatico": "27/11/2026",
     "historial_rendimiento": [
