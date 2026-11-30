@@ -1,6 +1,6 @@
 {
     "capital_inicial": 98943.04,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -183.3060914781654,
     "posiciones": [
         {
             "ticker": "CSCO",
@@ -21,11 +21,6 @@
             "ticker": "XOM",
             "precio_entrada": 160.18,
             "acciones": 123.5398
-        },
-        {
-            "ticker": "T",
-            "precio_entrada": 23.21,
-            "acciones": 852.5898
         }
     ],
     "peak_flotante": 0.058012355073728906,
@@ -50,7 +45,8 @@
         "[14:37:41] 🛡️ SL (-0.75%): AMGN a -1.65% ($-326.51 USD).",
         "[14:37:41] 🛡️ SL (-0.75%): MRK a -1.25% ($-248.25 USD).",
         "[14:37:41] 🛡️ SL (-0.75%): JNJ a -0.93% ($-183.24 USD).",
-        "[15:52:06] 🛡️ SL (-0.75%): ABBV a -0.91% ($-179.58 USD)."
+        "[15:52:06] 🛡️ SL (-0.75%): ABBV a -0.91% ($-179.58 USD).",
+        "[15:13:06] 🛡️ SL (-0.75%): T a -0.93% ($-183.31 USD)."
     ],
     "ultimo_cierre_automatico": "27/11/2026",
     "historial_rendimiento": [
