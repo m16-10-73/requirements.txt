@@ -1,16 +1,11 @@
 {
     "capital_inicial": 99254.31,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -296.8153155944822,
     "posiciones": [
         {
             "ticker": "CSCO",
             "precio_entrada": 98.13,
             "acciones": 202.2915
-        },
-        {
-            "ticker": "UNH",
-            "precio_entrada": 355.13,
-            "acciones": 55.8975
         },
         {
             "ticker": "XOM",
@@ -51,7 +46,8 @@
         "[14:37:41] 🛡️ SL (-0.75%): MRK a -1.25% ($-248.25 USD).",
         "[14:37:41] 🛡️ SL (-0.75%): JNJ a -0.93% ($-183.24 USD).",
         "[15:52:06] 🛡️ SL (-0.75%): ABBV a -0.91% ($-179.58 USD).",
-        "[15:13:06] 🛡️ SL (-0.75%): T a -0.93% ($-183.31 USD)."
+        "[15:13:06] 🛡️ SL (-0.75%): T a -0.93% ($-183.31 USD).",
+        "[16:27:06] 🛡️ SL (-0.75%): UNH a -1.50% ($-296.82 USD)."
     ],
     "ultimo_cierre_automatico": "30/11/2026",
     "historial_rendimiento": [
