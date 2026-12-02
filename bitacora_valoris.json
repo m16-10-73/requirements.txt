@@ -1,34 +1,8 @@
 {
-    "capital_inicial": 100044.36,
+    "capital_inicial": 100931.38,
     "ganancia_cerrada": 0.0,
-    "posiciones": [
-        {
-            "ticker": "CSCO",
-            "precio_entrada": 101.68,
-            "acciones": 196.7828
-        },
-        {
-            "ticker": "CVX",
-            "precio_entrada": 213.61,
-            "acciones": 93.6701
-        },
-        {
-            "ticker": "IBM",
-            "precio_entrada": 246.54,
-            "acciones": 81.1587
-        },
-        {
-            "ticker": "MMM",
-            "precio_entrada": 190.81,
-            "acciones": 104.8628
-        },
-        {
-            "ticker": "XOM",
-            "precio_entrada": 162.11,
-            "acciones": 123.4277
-        }
-    ],
-    "peak_flotante": 1.1488367834261468,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
         "[15:01:24] 🛡️ STOP LOSS INDIVIDUAL: Cierre en CSCO a -5.44% ($-1082.59 USD). Posición liquidada a caja.",
@@ -54,7 +28,7 @@
         "[15:13:06] 🛡️ SL (-0.75%): T a -0.93% ($-183.31 USD).",
         "[16:27:06] 🛡️ SL (-0.75%): UNH a -1.50% ($-296.82 USD)."
     ],
-    "ultimo_cierre_automatico": "01/12/2026",
+    "ultimo_cierre_automatico": "02/12/2026",
     "historial_rendimiento": [
         {
             "Fecha": "28/10/2026",
@@ -155,6 +129,10 @@
         {
             "Fecha": "01/12/2026",
             "Capital": 100044.36
+        },
+        {
+            "Fecha": "02/12/2026",
+            "Capital": 100931.38
         }
     ]
 }
