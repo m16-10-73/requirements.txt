@@ -1,6 +1,6 @@
 {
     "capital_inicial": 128122.74,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -461.25115669779944,
     "posiciones": [
         {
             "ticker": "AMD",
@@ -21,11 +21,6 @@
             "ticker": "COIN",
             "precio_entrada": 109.59,
             "acciones": 233.822
-        },
-        {
-            "ticker": "U",
-            "precio_entrada": 53.61,
-            "acciones": 477.9807
         }
     ],
     "peak_flotante": 0.0,
@@ -52,7 +47,8 @@
         "[14:37:43] 🛡️ SL (-1.00%): PLTR a -5.17% ($-1254.67 USD).",
         "[14:37:43] 🛡️ SL (-1.00%): TSLA a -5.37% ($-1303.22 USD).",
         "[14:37:43] 🛡️ SL (-1.00%): SHOP a -5.29% ($-1283.95 USD).",
-        "[15:13:10] 🛡️ SL (-1.00%): SHOP a -3.95% ($-959.44 USD)."
+        "[15:13:10] 🛡️ SL (-1.00%): SHOP a -3.95% ($-959.44 USD).",
+        "[14:49:32] 🛡️ SL (-1.00%): U a -1.80% ($-461.25 USD)."
     ],
     "ultimo_cierre_automatico": "01/12/2026",
     "historial_rendimiento": [
