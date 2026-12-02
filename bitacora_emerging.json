@@ -1,6 +1,6 @@
 {
     "capital_inicial": 128122.74,
-    "ganancia_cerrada": -461.25115669779944,
+    "ganancia_cerrada": -780.2312318516089,
     "posiciones": [
         {
             "ticker": "AMD",
@@ -16,11 +16,6 @@
             "ticker": "MARA",
             "precio_entrada": 6.17,
             "acciones": 4153.0871
-        },
-        {
-            "ticker": "COIN",
-            "precio_entrada": 109.59,
-            "acciones": 233.822
         }
     ],
     "peak_flotante": 0.47970799141387804,
@@ -48,7 +43,8 @@
         "[14:37:43] 🛡️ SL (-1.00%): TSLA a -5.37% ($-1303.22 USD).",
         "[14:37:43] 🛡️ SL (-1.00%): SHOP a -5.29% ($-1283.95 USD).",
         "[15:13:10] 🛡️ SL (-1.00%): SHOP a -3.95% ($-959.44 USD).",
-        "[14:49:32] 🛡️ SL (-1.00%): U a -1.80% ($-461.25 USD)."
+        "[14:49:32] 🛡️ SL (-1.00%): U a -1.80% ($-461.25 USD).",
+        "[15:34:29] 🛡️ SL (-1.00%): COIN a -1.24% ($-318.98 USD)."
     ],
     "ultimo_cierre_automatico": "01/12/2026",
     "historial_rendimiento": [
