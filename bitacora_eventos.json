@@ -1,24 +1,8 @@
 {
-    "capital_inicial": 119749.02,
+    "capital_inicial": 119597.99,
     "ganancia_cerrada": 0.0,
-    "posiciones": [
-        {
-            "ticker": "XLI",
-            "precio_entrada": 170.02,
-            "acciones": 234.7744
-        },
-        {
-            "ticker": "QQQ",
-            "precio_entrada": 670.01,
-            "acciones": 59.5757
-        },
-        {
-            "ticker": "XLC",
-            "precio_entrada": 110.89,
-            "acciones": 359.9634
-        }
-    ],
-    "peak_flotante": 0.16176386277535484,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:01:23] 📰 CORTE DE PÉRDIDA: Cierre en QQQ a -1.11% ($-437.68 USD).",
         "[14:35:20] 📰 CORTE DE PÉRDIDA: Cierre en XLE a -1.38% ($-541.09 USD).",
@@ -29,7 +13,7 @@
         "[14:37:46] 🛡️ SL (-1.00%): XLV a -1.43% ($-556.30 USD).",
         "[14:37:46] 🛡️ SL (-1.00%): XLF a -1.04% ($-405.82 USD)."
     ],
-    "ultimo_cierre_automatico": "01/12/2026",
+    "ultimo_cierre_automatico": "02/12/2026",
     "historial_rendimiento": [
         {
             "Fecha": "28/10/2026",
@@ -130,6 +114,10 @@
         {
             "Fecha": "01/12/2026",
             "Capital": 119749.02
+        },
+        {
+            "Fecha": "02/12/2026",
+            "Capital": 119597.99
         }
     ]
 }
