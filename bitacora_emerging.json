@@ -1,12 +1,7 @@
 {
     "capital_inicial": 128122.74,
-    "ganancia_cerrada": -780.2312318516089,
+    "ganancia_cerrada": -1129.0268318455046,
     "posiciones": [
-        {
-            "ticker": "AMD",
-            "precio_entrada": 463.7,
-            "acciones": 55.261
-        },
         {
             "ticker": "PLTR",
             "precio_entrada": 180.55,
@@ -44,7 +39,8 @@
         "[14:37:43] 🛡️ SL (-1.00%): SHOP a -5.29% ($-1283.95 USD).",
         "[15:13:10] 🛡️ SL (-1.00%): SHOP a -3.95% ($-959.44 USD).",
         "[14:49:32] 🛡️ SL (-1.00%): U a -1.80% ($-461.25 USD).",
-        "[15:34:29] 🛡️ SL (-1.00%): COIN a -1.24% ($-318.98 USD)."
+        "[15:34:29] 🛡️ SL (-1.00%): COIN a -1.24% ($-318.98 USD).",
+        "[16:34:55] 🛡️ SL (-1.00%): AMD a -1.36% ($-348.80 USD)."
     ],
     "ultimo_cierre_automatico": "01/12/2026",
     "historial_rendimiento": [
