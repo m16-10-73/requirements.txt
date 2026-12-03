@@ -1,23 +1,7 @@
 {
     "capital_inicial": 114962.05,
-    "ganancia_cerrada": 0.0,
-    "posiciones": [
-        {
-            "ticker": "AAPL",
-            "precio_entrada": 350.95,
-            "acciones": 109.1913
-        },
-        {
-            "ticker": "MSFT",
-            "precio_entrada": 476.54,
-            "acciones": 80.4144
-        },
-        {
-            "ticker": "GOOGL",
-            "precio_entrada": 291.63,
-            "acciones": 131.4017
-        }
-    ],
+    "ganancia_cerrada": -1429.9679456108397,
+    "posiciones": [],
     "peak_flotante": 0.03670017515331282,
     "historial_alertas": [
         "[14:35:26] 🛡️ STOP LOSS: Cierre en GOOGL a -2.15% ($-808.47 USD).",
@@ -32,7 +16,10 @@
         "[12:50:56] 🛡️ SL (-0.50%): AAPL a -0.52% ($-202.29 USD).",
         "[16:27:01] 🛡️ SL (-0.50%): MSFT a -2.02% ($-780.19 USD).",
         "[14:49:28] 🛡️ SL (-0.50%): GOOGL a -1.25% ($-483.05 USD).",
-        "[15:34:25] 🛡️ SL (-0.50%): MSFT a -0.80% ($-308.83 USD)."
+        "[15:34:25] 🛡️ SL (-0.50%): MSFT a -0.80% ($-308.83 USD).",
+        "[14:34:36] 🛡️ SL (-0.50%): AAPL a -1.11% ($-424.75 USD).",
+        "[14:34:36] 🛡️ SL (-0.50%): MSFT a -1.87% ($-718.10 USD).",
+        "[14:34:36] 🛡️ SL (-0.50%): GOOGL a -0.75% ($-287.11 USD)."
     ],
     "ultimo_cierre_automatico": "02/12/2026",
     "historial_rendimiento": [
