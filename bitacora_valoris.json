@@ -1,12 +1,7 @@
 {
     "capital_inicial": 100931.38,
-    "ganancia_cerrada": -161.64158114563153,
+    "ganancia_cerrada": -405.18295303588934,
     "posiciones": [
-        {
-            "ticker": "AMGN",
-            "precio_entrada": 482.4,
-            "acciones": 41.8455
-        },
         {
             "ticker": "IBM",
             "precio_entrada": 252.66,
@@ -48,7 +43,8 @@
         "[15:52:06] 🛡️ SL (-0.75%): ABBV a -0.91% ($-179.58 USD).",
         "[15:13:06] 🛡️ SL (-0.75%): T a -0.93% ($-183.31 USD).",
         "[16:27:06] 🛡️ SL (-0.75%): UNH a -1.50% ($-296.82 USD).",
-        "[14:34:38] 🛡️ SL (-0.75%): MCD a -0.80% ($-161.64 USD)."
+        "[14:34:38] 🛡️ SL (-0.75%): MCD a -0.80% ($-161.64 USD).",
+        "[16:47:31] 🛡️ SL (-0.75%): AMGN a -1.21% ($-243.54 USD)."
     ],
     "ultimo_cierre_automatico": "02/12/2026",
     "historial_rendimiento": [
