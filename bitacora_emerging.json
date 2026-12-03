@@ -1,31 +1,11 @@
 {
     "capital_inicial": 128357.82,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -3708.7250614893173,
     "posiciones": [
-        {
-            "ticker": "MARA",
-            "precio_entrada": 6.39,
-            "acciones": 4017.4592
-        },
-        {
-            "ticker": "PLTR",
-            "precio_entrada": 183.84,
-            "acciones": 139.6408
-        },
-        {
-            "ticker": "SHOP",
-            "precio_entrada": 142.56,
-            "acciones": 180.0755
-        },
         {
             "ticker": "TSLA",
             "precio_entrada": 424.59,
             "acciones": 60.462
-        },
-        {
-            "ticker": "RBLX",
-            "precio_entrada": 57.97,
-            "acciones": 442.8422
         }
     ],
     "peak_flotante": 0.0,
@@ -55,7 +35,11 @@
         "[15:13:10] 🛡️ SL (-1.00%): SHOP a -3.95% ($-959.44 USD).",
         "[14:49:32] 🛡️ SL (-1.00%): U a -1.80% ($-461.25 USD).",
         "[15:34:29] 🛡️ SL (-1.00%): COIN a -1.24% ($-318.98 USD).",
-        "[16:34:55] 🛡️ SL (-1.00%): AMD a -1.36% ($-348.80 USD)."
+        "[16:34:55] 🛡️ SL (-1.00%): AMD a -1.36% ($-348.80 USD).",
+        "[14:34:42] 🛡️ SL (-1.00%): MARA a -7.59% ($-1948.47 USD).",
+        "[14:34:42] 🛡️ SL (-1.00%): PLTR a -1.27% ($-325.36 USD).",
+        "[14:34:42] 🛡️ SL (-1.00%): SHOP a -3.19% ($-819.34 USD).",
+        "[14:34:42] 🛡️ SL (-1.00%): RBLX a -2.40% ($-615.55 USD)."
     ],
     "ultimo_cierre_automatico": "02/12/2026",
     "historial_rendimiento": [
