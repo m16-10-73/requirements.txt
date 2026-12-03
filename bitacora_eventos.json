@@ -1,16 +1,11 @@
 {
     "capital_inicial": 119597.99,
-    "ganancia_cerrada": -507.4327440000007,
+    "ganancia_cerrada": -999.1805022568522,
     "posiciones": [
         {
             "ticker": "XLU",
             "precio_entrada": 44.5,
             "acciones": 895.8651
-        },
-        {
-            "ticker": "XLE",
-            "precio_entrada": 63.64,
-            "acciones": 626.4299
         }
     ],
     "peak_flotante": 0.0,
@@ -23,7 +18,8 @@
         "[16:09:37] 🛡️ SL (-1.00%): XLI a -1.51% ($-600.31 USD).",
         "[14:37:46] 🛡️ SL (-1.00%): XLV a -1.43% ($-556.30 USD).",
         "[14:37:46] 🛡️ SL (-1.00%): XLF a -1.04% ($-405.82 USD).",
-        "[16:47:36] 🛡️ SL (-1.00%): XLV a -1.27% ($-507.43 USD)."
+        "[16:47:36] 🛡️ SL (-1.00%): XLV a -1.27% ($-507.43 USD).",
+        "[20:43:44] 🛡️ SL (-1.00%): XLE a -1.23% ($-491.75 USD)."
     ],
     "ultimo_cierre_automatico": "02/12/2026",
     "historial_rendimiento": [
