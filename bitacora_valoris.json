@@ -4,16 +4,31 @@
     "posiciones": [
         {
             "ticker": "IBM",
-            "precio_entrada": 252.66,
-            "acciones": 79.895
+            "precio_entrada": 274.67,
+            "acciones": 73.4928
+        },
+        {
+            "ticker": "CSCO",
+            "precio_entrada": 109.06,
+            "acciones": 185.0933
         },
         {
             "ticker": "UNH",
-            "precio_entrada": 359.25,
-            "acciones": 56.1901
+            "precio_entrada": 362.97,
+            "acciones": 55.6142
+        },
+        {
+            "ticker": "MCD",
+            "precio_entrada": 281.0,
+            "acciones": 71.8373
+        },
+        {
+            "ticker": "LOW",
+            "precio_entrada": 238.08,
+            "acciones": 84.7878
         }
     ],
-    "peak_flotante": 2.0326852273004286,
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
         "[15:01:24] 🛡️ STOP LOSS INDIVIDUAL: Cierre en CSCO a -5.44% ($-1082.59 USD). Posición liquidada a caja.",
