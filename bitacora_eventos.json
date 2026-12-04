@@ -1,13 +1,7 @@
 {
-    "capital_inicial": 119597.99,
-    "ganancia_cerrada": -2454.3028863393115,
-    "posiciones": [
-        {
-            "ticker": "XLU",
-            "precio_entrada": 44.65,
-            "acciones": 892.8554
-        }
-    ],
+    "capital_inicial": 116893.6,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:01:23] 📰 CORTE DE PÉRDIDA: Cierre en QQQ a -1.11% ($-437.68 USD).",
@@ -128,6 +122,10 @@
         {
             "Fecha": "02/12/2026",
             "Capital": 119597.99
+        },
+        {
+            "Fecha": "04/12/2026",
+            "Capital": 116893.6
         }
     ]
 }
