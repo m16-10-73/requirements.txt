@@ -1,8 +1,24 @@
 {
     "capital_inicial": 114962.05,
     "ganancia_cerrada": -1429.9679456108397,
-    "posiciones": [],
-    "peak_flotante": 0.03670017515331282,
+    "posiciones": [
+        {
+            "ticker": "AAPL",
+            "precio_entrada": 346.85,
+            "acciones": 110.482
+        },
+        {
+            "ticker": "MSFT",
+            "precio_entrada": 467.11,
+            "acciones": 82.0378
+        },
+        {
+            "ticker": "GOOGL",
+            "precio_entrada": 291.71,
+            "acciones": 131.3657
+        }
+    ],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[14:35:26] 🛡️ STOP LOSS: Cierre en GOOGL a -2.15% ($-808.47 USD).",
         "[15:00:38] 🛡️ STOP LOSS: Cierre en AAPL a -0.76% ($-286.82 USD).",
