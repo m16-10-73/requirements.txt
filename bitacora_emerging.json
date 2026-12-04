@@ -1,27 +1,7 @@
 {
     "capital_inicial": 128357.82,
-    "ganancia_cerrada": -3708.7250614893173,
+    "ganancia_cerrada": -9943.708574170836,
     "posiciones": [
-        {
-            "ticker": "AMD",
-            "precio_entrada": 490.43,
-            "acciones": 52.345
-        },
-        {
-            "ticker": "TSLA",
-            "precio_entrada": 424.76,
-            "acciones": 60.4378
-        },
-        {
-            "ticker": "NVDA",
-            "precio_entrada": 150.57,
-            "acciones": 170.4959
-        },
-        {
-            "ticker": "PLTR",
-            "precio_entrada": 181.77,
-            "acciones": 141.231
-        },
         {
             "ticker": "SHOP",
             "precio_entrada": 140.92,
@@ -59,7 +39,11 @@
         "[14:34:42] 🛡️ SL (-1.00%): MARA a -7.59% ($-1948.47 USD).",
         "[14:34:42] 🛡️ SL (-1.00%): PLTR a -1.27% ($-325.36 USD).",
         "[14:34:42] 🛡️ SL (-1.00%): SHOP a -3.19% ($-819.34 USD).",
-        "[14:34:42] 🛡️ SL (-1.00%): RBLX a -2.40% ($-615.55 USD)."
+        "[14:34:42] 🛡️ SL (-1.00%): RBLX a -2.40% ($-615.55 USD).",
+        "[15:25:06] 🛡️ SL (-1.00%): AMD a -9.35% ($-2399.23 USD).",
+        "[15:25:06] 🛡️ SL (-1.00%): TSLA a -3.52% ($-902.64 USD).",
+        "[15:25:06] 🛡️ SL (-1.00%): NVDA a -9.22% ($-2368.19 USD).",
+        "[15:25:06] 🛡️ SL (-1.00%): PLTR a -2.20% ($-564.92 USD)."
     ],
     "ultimo_cierre_automatico": "02/12/2026",
     "historial_rendimiento": [
