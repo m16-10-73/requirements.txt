@@ -3,12 +3,32 @@
     "ganancia_cerrada": -3708.7250614893173,
     "posiciones": [
         {
+            "ticker": "AMD",
+            "precio_entrada": 490.43,
+            "acciones": 52.345
+        },
+        {
             "ticker": "TSLA",
-            "precio_entrada": 424.59,
-            "acciones": 60.462
+            "precio_entrada": 424.76,
+            "acciones": 60.4378
+        },
+        {
+            "ticker": "NVDA",
+            "precio_entrada": 150.57,
+            "acciones": 170.4959
+        },
+        {
+            "ticker": "PLTR",
+            "precio_entrada": 181.77,
+            "acciones": 141.231
+        },
+        {
+            "ticker": "SHOP",
+            "precio_entrada": 140.92,
+            "acciones": 182.1712
         }
     ],
-    "peak_flotante": 0.11964936042543936,
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en COIN a -4.39% ($-1066.38 USD).",
