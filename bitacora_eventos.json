@@ -3,12 +3,22 @@
     "ganancia_cerrada": -999.1805022568522,
     "posiciones": [
         {
+            "ticker": "QQQ",
+            "precio_entrada": 672.16,
+            "acciones": 59.3103
+        },
+        {
+            "ticker": "XLI",
+            "precio_entrada": 172.3,
+            "acciones": 231.3755
+        },
+        {
             "ticker": "XLU",
-            "precio_entrada": 44.5,
-            "acciones": 895.8651
+            "precio_entrada": 44.65,
+            "acciones": 892.8554
         }
     ],
-    "peak_flotante": 0.10861457587581337,
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:01:23] 📰 CORTE DE PÉRDIDA: Cierre en QQQ a -1.11% ($-437.68 USD).",
         "[14:35:20] 📰 CORTE DE PÉRDIDA: Cierre en XLE a -1.38% ($-541.09 USD).",
