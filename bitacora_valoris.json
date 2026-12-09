@@ -1,14 +1,8 @@
 {
-    "capital_inicial": 101318.2,
-    "ganancia_cerrada": -1173.1507999812611,
-    "posiciones": [
-        {
-            "ticker": "CSCO",
-            "precio_entrada": 117.01,
-            "acciones": 173.1787
-        }
-    ],
-    "peak_flotante": 0.31364860992376425,
+    "capital_inicial": 100442.92,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
         "[15:01:24] 🛡️ STOP LOSS INDIVIDUAL: Cierre en CSCO a -5.44% ($-1082.59 USD). Posición liquidada a caja.",
@@ -150,6 +144,10 @@
         {
             "Fecha": "04/12/2026",
             "Capital": 101318.2
+        },
+        {
+            "Fecha": "09/12/2026",
+            "Capital": 100442.92
         }
     ]
 }
