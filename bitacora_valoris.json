@@ -1,31 +1,11 @@
 {
     "capital_inicial": 101318.2,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -1173.1507999812611,
     "posiciones": [
-        {
-            "ticker": "IBM",
-            "precio_entrada": 286.19,
-            "acciones": 70.8048
-        },
         {
             "ticker": "CSCO",
             "precio_entrada": 117.01,
             "acciones": 173.1787
-        },
-        {
-            "ticker": "UNH",
-            "precio_entrada": 361.58,
-            "acciones": 56.0419
-        },
-        {
-            "ticker": "KO",
-            "precio_entrada": 97.05,
-            "acciones": 208.7959
-        },
-        {
-            "ticker": "VZ",
-            "precio_entrada": 49.03,
-            "acciones": 413.2906
         }
     ],
     "peak_flotante": 0.00873529649744379,
@@ -55,7 +35,11 @@
         "[16:27:06] 🛡️ SL (-0.75%): UNH a -1.50% ($-296.82 USD).",
         "[14:34:38] 🛡️ SL (-0.75%): MCD a -0.80% ($-161.64 USD).",
         "[16:47:31] 🛡️ SL (-0.75%): AMGN a -1.21% ($-243.54 USD).",
-        "[20:43:40] 🛡️ SL (-0.75%): VZ a -0.95% ($-192.07 USD)."
+        "[20:43:40] 🛡️ SL (-0.75%): VZ a -0.95% ($-192.07 USD).",
+        "[20:31:55] 🛡️ SL (-0.75%): IBM a -1.39% ($-282.51 USD).",
+        "[20:31:55] 🛡️ SL (-0.75%): UNH a -0.81% ($-163.64 USD).",
+        "[20:31:55] 🛡️ SL (-0.75%): KO a -1.26% ($-254.73 USD).",
+        "[20:31:55] 🛡️ SL (-0.75%): VZ a -2.33% ($-472.27 USD)."
     ],
     "ultimo_cierre_automatico": "02/12/2026",
     "historial_rendimiento": [
