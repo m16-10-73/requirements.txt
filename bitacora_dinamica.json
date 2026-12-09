@@ -1,7 +1,23 @@
 {
     "capital_inicial": 111461.96,
     "ganancia_cerrada": 0.0,
-    "posiciones": [],
+    "posiciones": [
+        {
+            "ticker": "AAPL",
+            "precio_entrada": 354.05,
+            "acciones": 104.9399
+        },
+        {
+            "ticker": "MSFT",
+            "precio_entrada": 476.88,
+            "acciones": 77.9106
+        },
+        {
+            "ticker": "GOOGL",
+            "precio_entrada": 284.55,
+            "acciones": 130.571
+        }
+    ],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[14:35:26] 🛡️ STOP LOSS: Cierre en GOOGL a -2.15% ($-808.47 USD).",
