@@ -1,16 +1,11 @@
 {
     "capital_inicial": 100442.92,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -388.56708795410077,
     "posiciones": [
         {
             "ticker": "PFE",
             "precio_entrada": 28.6,
             "acciones": 702.2753
-        },
-        {
-            "ticker": "IBM",
-            "precio_entrada": 284.7,
-            "acciones": 70.5618
         },
         {
             "ticker": "T",
@@ -59,7 +54,8 @@
         "[20:31:55] 🛡️ SL (-0.75%): IBM a -1.39% ($-282.51 USD).",
         "[20:31:55] 🛡️ SL (-0.75%): UNH a -0.81% ($-163.64 USD).",
         "[20:31:55] 🛡️ SL (-0.75%): KO a -1.26% ($-254.73 USD).",
-        "[20:31:55] 🛡️ SL (-0.75%): VZ a -2.33% ($-472.27 USD)."
+        "[20:31:55] 🛡️ SL (-0.75%): VZ a -2.33% ($-472.27 USD).",
+        "[17:03:32] 🛡️ SL (-0.75%): IBM a -1.93% ($-388.57 USD)."
     ],
     "ultimo_cierre_automatico": "02/12/2026",
     "historial_rendimiento": [
