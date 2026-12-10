@@ -1,6 +1,6 @@
 {
     "capital_inicial": 100442.92,
-    "ganancia_cerrada": -540.3986520471956,
+    "ganancia_cerrada": -705.3124962478788,
     "posiciones": [
         {
             "ticker": "T",
@@ -11,11 +11,6 @@
             "ticker": "ABBV",
             "precio_entrada": 290.14,
             "acciones": 69.2376
-        },
-        {
-            "ticker": "PG",
-            "precio_entrada": 175.41,
-            "acciones": 114.5236
         }
     ],
     "peak_flotante": 0.09791979157795967,
@@ -51,7 +46,8 @@
         "[20:31:55] 🛡️ SL (-0.75%): KO a -1.26% ($-254.73 USD).",
         "[20:31:55] 🛡️ SL (-0.75%): VZ a -2.33% ($-472.27 USD).",
         "[17:03:32] 🛡️ SL (-0.75%): IBM a -1.93% ($-388.57 USD).",
-        "[17:03:59] 🛡️ SL (-0.75%): PFE a -0.76% ($-151.83 USD)."
+        "[17:03:59] 🛡️ SL (-0.75%): PFE a -0.76% ($-151.83 USD).",
+        "[17:31:40] 🛡️ SL (-0.75%): PG a -0.82% ($-164.91 USD)."
     ],
     "ultimo_cierre_automatico": "02/12/2026",
     "historial_rendimiento": [
