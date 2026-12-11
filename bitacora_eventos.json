@@ -1,8 +1,8 @@
 {
-    "capital_inicial": 116893.6,
-    "ganancia_cerrada": -1387.7646125834628,
+    "capital_inicial": 115505.84,
+    "ganancia_cerrada": 0.0,
     "posiciones": [],
-    "peak_flotante": 0.04163911143413807,
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:01:23] 📰 CORTE DE PÉRDIDA: Cierre en QQQ a -1.11% ($-437.68 USD).",
         "[14:35:20] 📰 CORTE DE PÉRDIDA: Cierre en XLE a -1.38% ($-541.09 USD).",
@@ -133,6 +133,10 @@
         {
             "Fecha": "09/12/2026",
             "Capital": 116893.6
+        },
+        {
+            "Fecha": "11/12/2026",
+            "Capital": 115505.84
         }
     ]
 }
