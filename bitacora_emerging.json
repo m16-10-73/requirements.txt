@@ -1,34 +1,8 @@
 {
-    "capital_inicial": 118997.72,
+    "capital_inicial": 122677.07,
     "ganancia_cerrada": 0.0,
-    "posiciones": [
-        {
-            "ticker": "TSLA",
-            "precio_entrada": 347.87,
-            "acciones": 68.4151
-        },
-        {
-            "ticker": "RBLX",
-            "precio_entrada": 69.66,
-            "acciones": 341.6529
-        },
-        {
-            "ticker": "U",
-            "precio_entrada": 52.49,
-            "acciones": 453.411
-        },
-        {
-            "ticker": "PLTR",
-            "precio_entrada": 180.87,
-            "acciones": 131.5837
-        },
-        {
-            "ticker": "SHOP",
-            "precio_entrada": 146.2,
-            "acciones": 162.7876
-        }
-    ],
-    "peak_flotante": 3.204990178249048,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en COIN a -4.39% ($-1066.38 USD).",
@@ -186,7 +160,7 @@
         },
         {
             "Fecha": "11/12/2026",
-            "Capital": 118997.72
+            "Capital": 122677.07
         }
     ]
 }
