@@ -1,19 +1,8 @@
 {
-    "capital_inicial": 114073.59,
-    "ganancia_cerrada": -551.6254699520582,
-    "posiciones": [
-        {
-            "ticker": "QQQ",
-            "precio_entrada": 640.57,
-            "acciones": 59.3605
-        },
-        {
-            "ticker": "XLI",
-            "precio_entrada": 163.53,
-            "acciones": 232.5233
-        }
-    ],
-    "peak_flotante": 0.6230533830345366,
+    "capital_inicial": 113171.89,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:01:23] 📰 CORTE DE PÉRDIDA: Cierre en QQQ a -1.11% ($-437.68 USD).",
         "[14:35:20] 📰 CORTE DE PÉRDIDA: Cierre en XLE a -1.38% ($-541.09 USD).",
@@ -155,6 +144,10 @@
         {
             "Fecha": "13/12/2026",
             "Capital": 114073.59
+        },
+        {
+            "Fecha": "14/12/2026",
+            "Capital": 113171.89
         }
     ]
 }
