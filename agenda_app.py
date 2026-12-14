@@ -156,8 +156,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "tab_agenda": "Agenda",
         "tab_notes": "Notas",
         "tab_contacts": "Libreta (A–Z)",
-        "current_date_lbl": "Fecha actual: {fecha}",
-        "view_day_date": "Día · {fecha}",
+        "date_focus_lbl": "Fecha actual: {fecha}",
+        "view_day": "Día",
         "view_week": "Semana",
         "view_month": "Mes",
         "today_btn": "Hoy",
@@ -190,8 +190,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "tab_agenda": "Agenda",
         "tab_notes": "Notes",
         "tab_contacts": "Directory (A–Z)",
-        "current_date_lbl": "Current date: {fecha}",
-        "view_day_date": "Day · {fecha}",
+        "date_focus_lbl": "Current date: {fecha}",
+        "view_day": "Day",
         "view_week": "Week",
         "view_month": "Month",
         "today_btn": "Today",
@@ -497,25 +497,9 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
         """
         <style>
         .block-container {
-            padding-top: 2.5rem !important;
+            padding-top: 2.2rem !important;
             padding-bottom: 2rem !important;
-        }
-        /* Mantiene filas horizontales compactas en pantallas móviles */
-        div[data-testid="stHorizontalBlock"] {
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            gap: 0.4rem !important;
-            align-items: center !important;
-        }
-        div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
-            min-width: 0 !important;
-            flex: 1 1 0 !important;
-        }
-        div[data-testid="stHorizontalBlock"] button {
-            padding-left: 0.4rem !important;
-            padding-right: 0.4rem !important;
-            font-size: 0.85rem !important;
-            white-space: nowrap !important;
+            max-width: 100% !important;
         }
         .top-metrics-box {
             background: #141820;
@@ -541,6 +525,16 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             gap: 6px 14px;
             color: #cbd5e1;
             font-size: 12.5px;
+        }
+        .active-date-banner {
+            background: #141923;
+            border: 1px solid #273247;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-top: 4px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #e2e8f0;
         }
         .money-summary-box {
             background: #121721;
@@ -625,11 +619,10 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
         """,
         unsafe_allow_html=True,
     )
-    fecha_actual_txt = t("current_date_lbl", fecha=curr.strftime("%d/%m/%Y"))
     html_bar = f"""
     <div class="top-metrics-box">
         <div class="top-row-1">
-            <span>📅 <strong>{fecha_actual_txt}</strong></span>
+            <span>📅 <strong>{curr.strftime('%d/%m/%Y')}</strong></span>
             <span>🕒 <strong>{curr.strftime('%H:%M')}</strong></span>
             <span>🌡️ <strong>{metrics['temp']}</strong></span>
         </div>
@@ -716,6 +709,7 @@ def render_appointment_form(
             appt_date = st.date_input(
                 "Fecha",
                 value=prefill.get("date", selected_date),
+                format="DD/MM/YYYY",
                 key=f"{key_prefix}_date",
             )
             action_type = st.selectbox(
@@ -1087,10 +1081,10 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
     # Fila 1 en línea: Día, Semana y Mes uno al lado del otro
-    v1, v2, v3 = st.columns([1.4, 1, 1])
+    v1, v2, v3 = st.columns([1, 1, 1])
     with v1:
         if st.button(
-            t("view_day_date", fecha=formatted_day),
+            t("view_day"),
             use_container_width=True,
             type="primary" if st.session_state["agenda_view_mode"] == "day" else "secondary",
         ):
@@ -1113,10 +1107,8 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             st.session_state["agenda_view_mode"] = "month"
             st.rerun()
 
-    # Fila 2 en línea: Nueva cita al centro y Hoy al lado
-    sp_l, n_col, h_col, sp_r = st.columns([0.5, 1.5, 1.0, 0.5])
-    with sp_l:
-        st.write("")
+    # Fila 2 en línea: Nueva cita y Hoy uno al lado del otro
+    n_col, h_col = st.columns([1.6, 1.0])
     with n_col:
         if st.button(t("new_appt_btn"), use_container_width=True, type="primary"):
             st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
@@ -1125,15 +1117,19 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         if st.button(t("today_btn"), use_container_width=True):
             st.session_state["agenda_date"] = today_chile
             st.rerun()
-    with sp_r:
-        st.write("")
 
-    # Selector de fecha y acceso a notas
-    g1, g2 = st.columns([1.2, 1.8])
+    # Fecha activa / fecha actual abajo junto al selector y notas
+    st.markdown(
+        f'<div class="active-date-banner">🗓️ <strong>{t("date_focus_lbl", fecha=formatted_day)}</strong></div>',
+        unsafe_allow_html=True,
+    )
+
+    g1, g2 = st.columns([1.25, 1.35])
     with g1:
         picked_jump = st.date_input(
             "Ir a fecha",
             value=curr_date,
+            format="DD/MM/YYYY",
             key="jump_agenda_date",
             label_visibility="collapsed",
         )
@@ -1330,7 +1326,7 @@ def main() -> None:
 
     render_top_bar(curr, metrics)
 
-    lcol1, lcol2 = st.columns([5.2, 2.3])
+    lcol1, lcol2 = st.columns([1.2, 1.4])
     with lcol1:
         if st.button(t("refresh_btn"), key="btn_refresh_metrics"):
             fetch_top_metrics.clear()
