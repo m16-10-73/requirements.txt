@@ -24,6 +24,63 @@ MONEY_TYPES = ["Ninguno", "Gasto", "Ingreso"]
 DAYS_ES = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
+THEMES: Dict[str, Dict[str, str]] = {
+    "male": {
+        "top_bg": "#11161f",
+        "top_border": "#273244",
+        "top_text": "#f1f5f9",
+        "top_sub": "#cbd5e1",
+        "day_bg": "#152438",
+        "day_border": "#243b5a",
+        "day_accent": "#38bdf8",
+        "day_text": "#e0f2fe",
+        "day_badge": "#7dd3fc",
+        "hour_bg": "#261c11",
+        "hour_border": "#4a351c",
+        "hour_accent": "#d97706",
+        "hour_text": "#fef3c7",
+        "hour_badge": "#fbbf24",
+        "appt_bg": "#1a212e",
+        "appt_accent": "#6366f1",
+        "appt_text": "#f8fafc",
+        "appt_sub": "#a5b4fc",
+        "holiday_bg": "#2d151e",
+        "holiday_border": "#69243b",
+        "holiday_accent": "#fb7185",
+        "holiday_text": "#ffe4e6",
+        "holiday_badge": "#fda4af",
+        "money_bg": "#121c1a",
+        "money_border": "#1f423b",
+    },
+    "female": {
+        "top_bg": "#1b141c",
+        "top_border": "#3d293d",
+        "top_text": "#fdf7f9",
+        "top_sub": "#e8d5de",
+        "day_bg": "#2b1626",
+        "day_border": "#522748",
+        "day_accent": "#e87999",
+        "day_text": "#fce7f0",
+        "day_badge": "#f9a8d4",
+        "hour_bg": "#292014",
+        "hour_border": "#523f24",
+        "hour_accent": "#eab308",
+        "hour_text": "#fef9c3",
+        "hour_badge": "#facc15",
+        "appt_bg": "#241923",
+        "appt_accent": "#c084fc",
+        "appt_text": "#fdf4ff",
+        "appt_sub": "#e9d5ff",
+        "holiday_bg": "#331322",
+        "holiday_border": "#732347",
+        "holiday_accent": "#f43f5e",
+        "holiday_text": "#ffe4e6",
+        "holiday_badge": "#fda4af",
+        "money_bg": "#1c1524",
+        "money_border": "#3e2b54",
+    },
+}
+
 FIXED_HOLIDAYS_CL: Dict[tuple[int, int], tuple[str, str]] = {
     (1, 1): ("Año Nuevo", "New Year's Day"),
     (5, 1): ("Día del Trabajador", "Labor Day"),
@@ -46,6 +103,11 @@ EXTRA_HOLIDAYS_2026: Dict[str, tuple[str, str]] = {
     "2026-04-04": ("Sábado Santo", "Holy Saturday"),
     "2026-09-18": ("Fiestas Patrias", "Independence Day"),
 }
+
+
+def get_theme() -> Dict[str, str]:
+    mode = st.session_state.get("color_format", "male")
+    return THEMES.get(mode, THEMES["male"])
 
 
 def get_holiday_name(d: date, lang: str = "es") -> Optional[str]:
@@ -183,6 +245,10 @@ I18N: Dict[str, Dict[str, str]] = {
         "sort_person": "Persona",
         "sort_company": "Empresa",
         "backup_btn": "Respaldar base completa (JSON)",
+        "format_label": "Formato",
+        "format_male": "Hombre",
+        "format_female": "Mujer",
+        "only_active_days": "Mostrar solo días con citas o festivos",
     },
     "en": {
         "page_title": "Operational Agenda",
@@ -216,6 +282,10 @@ I18N: Dict[str, Dict[str, str]] = {
         "sort_person": "Person",
         "sort_company": "Company",
         "backup_btn": "Backup full database (JSON)",
+        "format_label": "Format",
+        "format_male": "Male",
+        "format_female": "Female",
+        "only_active_days": "Show only days with appointments or holidays",
     },
 }
 
@@ -490,158 +560,153 @@ def alert_watcher_fragment() -> None:
         show_alert_modal(due[0], curr)
 
 
-def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
+def inject_theme_css(th: Dict[str, str]) -> None:
     st.markdown(
-        """
+        f"""
         <style>
-        .block-container {
-            padding-top: 2.2rem !important;
-            padding-bottom: 2rem !important;
+        .block-container {{
+            padding-top: 2rem !important;
+            padding-bottom: 2.2rem !important;
             max-width: 100% !important;
-        }
-        /* Mantiene columnas de botones compactas lado a lado en móvil */
-        div[data-testid="stHorizontalBlock"] {
+        }}
+        div[data-testid="stHorizontalBlock"] {{
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: wrap !important;
             gap: 0.45rem !important;
             align-items: center !important;
-        }
-        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+        }}
+        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
             flex: 0 0 auto !important;
             width: auto !important;
             min-width: 0 !important;
-        }
-        div[data-testid="stHorizontalBlock"] button {
+        }}
+        div[data-testid="stHorizontalBlock"] button {{
             width: auto !important;
             min-width: 0 !important;
-            padding: 0.35rem 0.7rem !important;
+            padding: 0.34rem 0.72rem !important;
             font-size: 0.86rem !important;
             white-space: nowrap !important;
-        }
-        .view-as-label {
-            font-size: 13px;
-            font-weight: 600;
-            color: #94a3b8;
-            margin-top: 4px;
-            margin-bottom: 2px;
-        }
-        .top-metrics-box {
-            background: #141820;
-            color: #f3f6fa;
-            padding: 8px 12px;
-            border-radius: 8px;
+        }}
+        .view-as-label {{
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: {th['top_sub']};
+            margin-top: 6px;
+            margin-bottom: 3px;
+        }}
+        .top-metrics-box {{
+            background: {th['top_bg']};
+            color: {th['top_text']};
+            padding: 9px 12px;
+            border-radius: 9px;
             font-family: monospace;
             font-size: 13.5px;
-            border: 1px solid #2b3240;
-            margin-bottom: 10px;
-        }
-        .top-row-1 {
+            border: 1px solid {th['top_border']};
+            margin-bottom: 8px;
+        }}
+        .top-row-1 {{
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             gap: 8px 14px;
             margin-bottom: 5px;
-        }
-        .top-row-2 {
+        }}
+        .top-row-2 {{
             display: flex;
             flex-wrap: wrap;
             justify-content: flex-start;
             gap: 6px 14px;
-            color: #cbd5e1;
+            color: {th['top_sub']};
             font-size: 12.5px;
-        }
-        .money-summary-box {
-            background: #121721;
-            border: 1px solid #253044;
-            border-radius: 6px;
-            padding: 6px 10px;
-            margin-top: 4px;
+        }}
+        .money-summary-box {{
+            background: {th['money_bg']};
+            border: 1px solid {th['money_border']};
+            border-radius: 7px;
+            padding: 7px 11px;
+            margin-top: 6px;
             margin-bottom: 8px;
             font-size: 12.5px;
-            color: #e2e8f0;
+            color: {th['top_text']};
             display: flex;
             flex-wrap: wrap;
             gap: 8px 14px;
-        }
-        /* Hora: tono ámbar/bronce cálido para distinguirla claramente del día */
-        .hour-slot-header {
-            background: #261d10;
-            border: 1px solid #634619;
-            border-left: 4px solid #f59e0b;
-            border-radius: 6px;
-            padding: 6px 10px;
-            margin-top: 6px;
-            margin-bottom: 4px;
-            font-size: 14px;
-            color: #fef3c7;
-        }
-        /* Día: tono esmeralda/teal para diferenciarlo de las horas y citas */
-        .cal-day-row {
-            background: #112421;
-            border: 1px solid #1e5248;
-            border-left: 4px solid #14b8a6;
-            border-radius: 6px;
-            padding: 6px 10px;
-            margin-top: 8px;
+        }}
+        .cal-day-row {{
+            background: {th['day_bg']};
+            border: 1px solid {th['day_border']};
+            border-left: 4px solid {th['day_accent']};
+            border-radius: 7px;
+            padding: 7px 11px;
+            margin-top: 9px;
             margin-bottom: 5px;
             font-size: 13.5px;
-            color: #ccfbf1;
+            color: {th['day_text']};
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-        }
-        .cal-day-holiday {
-            background: #281722;
-            border: 1px solid #752b4f;
-            border-left: 4px solid #f472b6;
-            color: #fce7f3;
-        }
-        .cal-holiday-tag {
-            color: #f9a8d4;
+        }}
+        .cal-day-holiday {{
+            background: {th['holiday_bg']};
+            border: 1px solid {th['holiday_border']};
+            border-left: 4px solid {th['holiday_accent']};
+            color: {th['holiday_text']};
+        }}
+        .cal-holiday-tag {{
+            color: {th['holiday_badge']};
             font-weight: 700;
             font-size: 12px;
-        }
-        .cal-day-empty {
-            color: #5eead4;
-            opacity: 0.7;
+        }}
+        .cal-day-empty {{
+            color: {th['day_badge']};
+            opacity: 0.65;
             font-size: 12.5px;
-        }
-        .cal-day-has {
-            color: #5eead4;
+        }}
+        .cal-day-has {{
+            color: {th['day_badge']};
             font-weight: 700;
             font-size: 12.5px;
-        }
-        /* Cita: azul pizarra */
-        .appt-line-item {
-            background: #1b2230;
-            border-left: 4px solid #3b82f6;
-            border-radius: 5px;
-            padding: 7px 10px;
-            margin-bottom: 4px;
-            font-size: 14px;
-            color: #f8fafc;
+        }}
+        .hour-slot-header {{
+            background: {th['hour_bg']};
+            border: 1px solid {th['hour_border']};
+            border-left: 4px solid {th['hour_accent']};
+            border-radius: 7px;
+            padding: 6px 11px;
+            margin-top: 7px;
+            margin-bottom: 5px;
+            font-size: 13.5px;
+            color: {th['hour_text']};
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }}
+        .hour-slot-count {{
+            color: {th['hour_badge']};
+            font-weight: 700;
+        }}
+        .appt-meta-line {{
+            background: {th['appt_bg']};
+            border-left: 4px solid {th['appt_accent']};
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-top: 3px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: {th['appt_sub']};
             line-height: 1.35;
-        }
-        .appt-line-title {
-            font-weight: 600;
-            display: block;
-            white-space: normal;
-            word-break: break-word;
-        }
-        .appt-line-sub {
-            font-size: 12px;
-            color: #93c5fd;
-            display: block;
-            margin-top: 2px;
-            white-space: normal;
-            word-break: break-word;
-        }
+        }}
         </style>
         """,
         unsafe_allow_html=True,
     )
+
+
+def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
     html_bar = f"""
     <div class="top-metrics-box">
         <div class="top-row-1">
@@ -920,11 +985,10 @@ def render_day_appointments_list(
     for hh in hours_present:
         slot_appts = [a for a in day_appts if (a.get("time") or "00:00").startswith(f"{hh}:")]
         count_slot = len(slot_appts)
-        label_count = "1" if count_slot == 1 else f"{count_slot}"
 
         st.markdown(
-            f'<div class="hour-slot-header"><strong>{hh}:00</strong> · '
-            f'<span style="color:#fbbf24; font-weight:700;">({label_count})</span></div>',
+            f'<div class="hour-slot-header"><strong>{hh}:00</strong>'
+            f'<span class="hour-slot-count">({count_slot})</span></div>',
             unsafe_allow_html=True,
         )
 
@@ -948,17 +1012,14 @@ def render_day_appointments_list(
             if a.get("attachments"):
                 extras.append(f"📎 {len(a['attachments'])}")
 
-            st.markdown(
-                f"""
-                <div class="appt-line-item">
-                    <span class="appt-line-title">{idx}. {a.get('time')} — {first_line_title}</span>
-                    <span class="appt-line-sub">[{a.get('action_type')}] {who_str + ' · ' if who_str else ''}{' · '.join(extras)}</span>
-                </div>
-                """,
-                unsafe_allow_html=True,
+            meta_summary = (
+                f"[{a.get('action_type')}] "
+                + (f"{who_str} · " if who_str else "")
+                + " · ".join(extras)
             )
 
-            with st.expander(f"#{idx} {a.get('time')} · {first_line_title}", expanded=False):
+            with st.expander(f"{idx}. {a.get('time')} — {first_line_title}", expanded=False):
+                st.markdown(f'<div class="appt-meta-line">{meta_summary}</div>', unsafe_allow_html=True)
                 st.download_button(
                     t("export_ics"),
                     data=build_ics_for_appointment(a),
@@ -1092,6 +1153,8 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         st.session_state["show_new_appt_form"] = False
     if "show_notes_drawer" not in st.session_state:
         st.session_state["show_notes_drawer"] = False
+    if "only_active_days" not in st.session_state:
+        st.session_state["only_active_days"] = False
 
     if st.session_state.get("last_saved_msg"):
         st.success(st.session_state.pop("last_saved_msg"))
@@ -1103,7 +1166,6 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     total_notes_count = len(db["notes"])
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
-    # Título "Ver como" + Día, Semana, Mes, + Nueva cita, Hoy y Notas (n) en fila compacta
     st.markdown(f'<div class="view-as-label">{t("view_as_title")}</div>', unsafe_allow_html=True)
     b1, b2, b3, b4, b5, b6 = st.columns([1, 1, 1, 1.3, 1, 1.2])
     with b1:
@@ -1143,7 +1205,6 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
             st.rerun()
 
-    # Selector de fecha directamente debajo
     picked_jump = st.date_input(
         "Ir a fecha",
         value=curr_date,
@@ -1195,8 +1256,16 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         week_iso = {d.isoformat() for d in week_dates}
         week_appts = [a for a in db["appointments"] if a.get("date") in week_iso]
         render_money_summary(week_appts)
+        st.session_state["only_active_days"] = st.checkbox(
+            t("only_active_days"),
+            value=st.session_state["only_active_days"],
+            key="chk_active_week",
+        )
         for offset, d_item in enumerate(week_dates):
             d_appts = [a for a in week_appts if a.get("date") == d_item.isoformat()]
+            has_hol = get_holiday_name(d_item, lang=lang) is not None
+            if st.session_state["only_active_days"] and not d_appts and not has_hol:
+                continue
             render_calendar_day_header(d_item, len(d_appts))
             if d_appts:
                 render_day_appointments_list(db, d_item, scope_prefix=f"wk_{offset}")
@@ -1205,10 +1274,18 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         month_prefix = curr_date.strftime("%Y-%m")
         month_appts = [a for a in db["appointments"] if (a.get("date") or "").startswith(month_prefix)]
         render_money_summary(month_appts)
+        st.session_state["only_active_days"] = st.checkbox(
+            t("only_active_days"),
+            value=st.session_state["only_active_days"],
+            key="chk_active_month",
+        )
         _, num_days = calendar.monthrange(curr_date.year, curr_date.month)
         for day_num in range(1, num_days + 1):
             d_obj = date(curr_date.year, curr_date.month, day_num)
             d_appts = [a for a in month_appts if a.get("date") == d_obj.isoformat()]
+            has_hol = get_holiday_name(d_obj, lang=lang) is not None
+            if st.session_state["only_active_days"] and not d_appts and not has_hol:
+                continue
             render_calendar_day_header(d_obj, len(d_appts))
             if d_appts:
                 render_day_appointments_list(db, d_obj, scope_prefix=f"mo_{day_num}")
@@ -1329,6 +1406,8 @@ def render_contacts_tab(db: Dict[str, Any]) -> None:
 def main() -> None:
     if "ui_lang" not in st.session_state:
         st.session_state["ui_lang"] = "es"
+    if "color_format" not in st.session_state:
+        st.session_state["color_format"] = "male"
 
     st.set_page_config(page_title=t("page_title"), layout="wide")
     if "agenda_db" not in st.session_state:
@@ -1338,10 +1417,26 @@ def main() -> None:
     curr = now_chile()
     metrics = fetch_top_metrics()
 
+    inject_theme_css(get_theme())
     render_top_bar(curr, metrics)
 
-    _, lcol2 = st.columns([4.5, 1.5])
-    with lcol2:
+    p_col1, p_col2 = st.columns([1.3, 1.1])
+    with p_col1:
+        chosen_fmt = st.selectbox(
+            t("format_label"),
+            options=["male", "female"],
+            index=0 if st.session_state["color_format"] == "male" else 1,
+            format_func=lambda code: (
+                f"{t('format_label')}: {t('format_male')}"
+                if code == "male"
+                else f"{t('format_label')}: {t('format_female')}"
+            ),
+            label_visibility="collapsed",
+        )
+        if chosen_fmt != st.session_state["color_format"]:
+            st.session_state["color_format"] = chosen_fmt
+            st.rerun()
+    with p_col2:
         chosen_lang = st.selectbox(
             "Language",
             options=["es", "en"],
