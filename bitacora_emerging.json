@@ -1,16 +1,11 @@
 {
     "capital_inicial": 122677.07,
-    "ganancia_cerrada": -1690.0779898481421,
+    "ganancia_cerrada": -2091.116581590207,
     "posiciones": [
         {
             "ticker": "SHOP",
             "precio_entrada": 161.28,
             "acciones": 152.1293
-        },
-        {
-            "ticker": "RBLX",
-            "precio_entrada": 71.58,
-            "acciones": 342.7691
         }
     ],
     "peak_flotante": 1.8156463980609612,
@@ -56,7 +51,8 @@
         "[17:03:35] 🛡️ SL (-1.00%): MARA a -2.19% ($-533.30 USD).",
         "[17:20:25] 🛡️ SL (-1.00%): NVDA a -1.69% ($-414.60 USD).",
         "[17:20:25] 🛡️ SL (-1.00%): U a -4.17% ($-1022.12 USD).",
-        "[17:21:26] 🛡️ SL (-1.00%): AMD a -1.03% ($-253.36 USD)."
+        "[17:21:26] 🛡️ SL (-1.00%): AMD a -1.03% ($-253.36 USD).",
+        "[20:23:49] 🛡️ SL (-1.00%): RBLX a -1.63% ($-401.04 USD)."
     ],
     "ultimo_cierre_automatico": "13/12/2026",
     "historial_rendimiento": [
