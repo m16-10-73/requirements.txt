@@ -499,7 +499,7 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             padding-bottom: 2rem !important;
             max-width: 100% !important;
         }
-        /* Mantiene columnas de botones lado a lado en móvil (Streamlit moderno stColumn) */
+        /* Mantiene columnas de botones compactas lado a lado en móvil */
         div[data-testid="stHorizontalBlock"] {
             display: flex !important;
             flex-direction: row !important;
@@ -515,8 +515,8 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
         div[data-testid="stHorizontalBlock"] button {
             width: auto !important;
             min-width: 0 !important;
-            padding: 0.35rem 0.75rem !important;
-            font-size: 0.88rem !important;
+            padding: 0.35rem 0.7rem !important;
+            font-size: 0.86rem !important;
             white-space: nowrap !important;
         }
         .view-as-label {
@@ -564,48 +564,56 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             flex-wrap: wrap;
             gap: 8px 14px;
         }
+        /* Hora: tono ámbar/bronce cálido para distinguirla claramente del día */
         .hour-slot-header {
-            background: #161b24;
-            border: 1px solid #262e3d;
+            background: #261d10;
+            border: 1px solid #634619;
+            border-left: 4px solid #f59e0b;
             border-radius: 6px;
             padding: 6px 10px;
             margin-top: 6px;
             margin-bottom: 4px;
             font-size: 14px;
-            color: #e2e8f0;
+            color: #fef3c7;
         }
+        /* Día: tono esmeralda/teal para diferenciarlo de las horas y citas */
         .cal-day-row {
-            background: #141923;
-            border: 1px solid #252d3d;
+            background: #112421;
+            border: 1px solid #1e5248;
+            border-left: 4px solid #14b8a6;
             border-radius: 6px;
             padding: 6px 10px;
-            margin-top: 6px;
-            margin-bottom: 4px;
+            margin-top: 8px;
+            margin-bottom: 5px;
             font-size: 13.5px;
-            color: #e2e8f0;
+            color: #ccfbf1;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
         }
         .cal-day-holiday {
-            background: #241922;
-            border: 1px solid #6b2d4b;
+            background: #281722;
+            border: 1px solid #752b4f;
+            border-left: 4px solid #f472b6;
+            color: #fce7f3;
         }
         .cal-holiday-tag {
-            color: #f472b6;
+            color: #f9a8d4;
             font-weight: 700;
             font-size: 12px;
         }
         .cal-day-empty {
-            color: #64748b;
+            color: #5eead4;
+            opacity: 0.7;
             font-size: 12.5px;
         }
         .cal-day-has {
-            color: #60a5fa;
+            color: #5eead4;
             font-weight: 700;
             font-size: 12.5px;
         }
+        /* Cita: azul pizarra */
         .appt-line-item {
             background: #1b2230;
             border-left: 4px solid #3b82f6;
@@ -916,7 +924,7 @@ def render_day_appointments_list(
 
         st.markdown(
             f'<div class="hour-slot-header"><strong>{hh}:00</strong> · '
-            f'<span style="color:#60a5fa; font-weight:700;">({label_count})</span></div>',
+            f'<span style="color:#fbbf24; font-weight:700;">({label_count})</span></div>',
             unsafe_allow_html=True,
         )
 
@@ -1095,53 +1103,57 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     total_notes_count = len(db["notes"])
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
-    # Título "Ver como" + botones horizontales nativos (st.pills)
+    # Título "Ver como" + Día, Semana, Mes, + Nueva cita, Hoy y Notas (n) en fila compacta
     st.markdown(f'<div class="view-as-label">{t("view_as_title")}</div>', unsafe_allow_html=True)
-    mode_map = {
-        "day": t("view_day"),
-        "week": t("view_week"),
-        "month": t("view_month"),
-    }
-    picked_mode = st.pills(
-        t("view_as_title"),
-        options=list(mode_map.keys()),
-        default=st.session_state["agenda_view_mode"],
-        format_func=lambda m: mode_map[m],
-        label_visibility="collapsed",
-        key="pills_view_mode",
-    )
-    if picked_mode and picked_mode != st.session_state["agenda_view_mode"]:
-        st.session_state["agenda_view_mode"] = picked_mode
-        st.rerun()
-
-    # Fila ordenada con "+ Nueva cita" y "Hoy" uno al lado del otro
-    n_col, h_col = st.columns([1.4, 1.0])
-    with n_col:
+    b1, b2, b3, b4, b5, b6 = st.columns([1, 1, 1, 1.3, 1, 1.2])
+    with b1:
+        if st.button(
+            t("view_day"),
+            key="btn_mode_day",
+            type="primary" if st.session_state["agenda_view_mode"] == "day" else "secondary",
+        ):
+            st.session_state["agenda_view_mode"] = "day"
+            st.rerun()
+    with b2:
+        if st.button(
+            t("view_week"),
+            key="btn_mode_week",
+            type="primary" if st.session_state["agenda_view_mode"] == "week" else "secondary",
+        ):
+            st.session_state["agenda_view_mode"] = "week"
+            st.rerun()
+    with b3:
+        if st.button(
+            t("view_month"),
+            key="btn_mode_month",
+            type="primary" if st.session_state["agenda_view_mode"] == "month" else "secondary",
+        ):
+            st.session_state["agenda_view_mode"] = "month"
+            st.rerun()
+    with b4:
         if st.button(t("new_appt_btn"), key="btn_new_appt_inline", type="primary"):
             st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
             st.rerun()
-    with h_col:
+    with b5:
         if st.button(t("today_btn"), key="btn_today_inline"):
             st.session_state["agenda_date"] = today_chile
             st.rerun()
-
-    # Selector de fecha y botón Notas directamente (sin banner duplicado arriba)
-    g1, g2 = st.columns([1.3, 1.2])
-    with g1:
-        picked_jump = st.date_input(
-            "Ir a fecha",
-            value=curr_date,
-            format="DD/MM/YYYY",
-            key="jump_agenda_date",
-            label_visibility="collapsed",
-        )
-        if picked_jump != curr_date:
-            st.session_state["agenda_date"] = picked_jump
-            st.rerun()
-    with g2:
+    with b6:
         if st.button(t("review_notes_btn", n=notes_badge_num), key="btn_notes_drawer_inline"):
             st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
             st.rerun()
+
+    # Selector de fecha directamente debajo
+    picked_jump = st.date_input(
+        "Ir a fecha",
+        value=curr_date,
+        format="DD/MM/YYYY",
+        key="jump_agenda_date",
+        label_visibility="collapsed",
+    )
+    if picked_jump != curr_date:
+        st.session_state["agenda_date"] = picked_jump
+        st.rerun()
 
     if st.session_state["show_notes_drawer"]:
         with st.container(border=True):
