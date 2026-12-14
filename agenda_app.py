@@ -320,8 +320,39 @@ def _format_clp_decimal(val: float, decimals: int = 1) -> str:
     return fmt.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-@st.cache_data(ttl=600)
-def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str, str]:
+def _fetch_yahoo_quote(symbol: str, headers: Dict[str, str]) -> Optional[float]:
+    urls = [
+        f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval=1d&range=5d",
+        f"https://query2.finance.yahoo.com/v8/finance/chart/{symbol}?interval=1d&range=5d",
+    ]
+    for url in urls:
+        try:
+            resp = requests.get(url, headers=headers, timeout=8)
+            if not resp.ok:
+                continue
+            payload = resp.json()
+            result = (payload.get("chart", {}).get("result") or [None])[0]
+            if not result:
+                continue
+            meta = result.get("meta", {})
+            price = meta.get("regularMarketPrice")
+            if price is not None and float(price) > 0:
+                return float(price)
+            closes = (
+                result.get("indicators", {})
+                .get("quote", [{}])[0]
+                .get("close", [])
+            )
+            valid_closes = [float(c) for c in closes if c is not None and float(c) > 0]
+            if valid_closes:
+                return valid_closes[-1]
+        except Exception:
+            continue
+    return None
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str, str]:
     temp_str = "--°C"
     usd_str = "N/D"
     uf_str = "N/D"
@@ -329,13 +360,20 @@ def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str,
     copper_str = "N/D"
     brent_str = "N/D"
 
-    headers = {"User-Agent": "Mozilla/5.0 AgendaOperativa/1.0"}
+    browser_headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/json, text/plain, */*",
+    }
 
+    # 1. Temperatura local
     try:
         w_resp = requests.get(
             "https://api.open-meteo.com/v1/forecast",
             params={"latitude": lat, "longitude": lon, "current": "temperature_2m"},
-            headers=headers,
+            headers=browser_headers,
             timeout=8,
         )
         if w_resp.ok:
@@ -345,13 +383,14 @@ def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str,
     except Exception:
         pass
 
+    # 2. Indicadores Chile: mindicador.cl (fuente principal)
     try:
-        m_resp = requests.get("https://mindicador.cl/api", headers=headers, timeout=8)
+        m_resp = requests.get("https://mindicador.cl/api", headers=browser_headers, timeout=8)
         if m_resp.ok:
             m_data = m_resp.json()
-            dolar = m_data.get("dolar", {}).get("valor")
-            uf = m_data.get("uf", {}).get("valor")
-            utm = m_data.get("utm", {}).get("valor")
+            dolar = (m_data.get("dolar") or {}).get("valor")
+            uf = (m_data.get("uf") or {}).get("valor")
+            utm = (m_data.get("utm") or {}).get("valor")
             if dolar is not None:
                 usd_str = _format_clp_decimal(float(dolar), 1)
             if uf is not None:
@@ -361,11 +400,33 @@ def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str,
     except Exception:
         pass
 
+    # 3. Respaldo Chile: findic.cl si falta USD, UF o UTM
+    if "N/D" in (usd_str, uf_str, utm_str):
+        try:
+            f_resp = requests.get("https://findic.cl/api", headers=browser_headers, timeout=8)
+            if f_resp.ok:
+                f_data = f_resp.json()
+                if usd_str == "N/D":
+                    d_val = (f_data.get("dolar") or {}).get("valor")
+                    if d_val is not None:
+                        usd_str = _format_clp_decimal(float(d_val), 1)
+                if uf_str == "N/D":
+                    uf_val = (f_data.get("uf") or {}).get("valor")
+                    if uf_val is not None:
+                        uf_str = _format_clp_decimal(float(uf_val), 2)
+                if utm_str == "N/D":
+                    utm_val = (f_data.get("utm") or {}).get("valor")
+                    if utm_val is not None:
+                        utm_str = f"${float(utm_val):,.0f}".replace(",", ".")
+        except Exception:
+            pass
+
+    # 4. Segundo respaldo para USD si aún falta
     if usd_str == "N/D":
         try:
             fx_resp = requests.get(
                 "https://open.er-api.com/v6/latest/USD",
-                headers=headers,
+                headers=browser_headers,
                 timeout=8,
             )
             if fx_resp.ok:
@@ -375,40 +436,50 @@ def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str,
         except Exception:
             pass
 
-    copper_key = _get_secret("COPPER_API_KEY")
-    if copper_key:
-        try:
-            c_resp = requests.get(
-                "https://api.metalpriceapi.com/v1/latest",
-                params={"api_key": copper_key, "base": "USD", "currencies": "XCU"},
-                headers=headers,
-                timeout=8,
-            )
-            if c_resp.ok:
-                rates = c_resp.json().get("rates", {})
-                xcu_per_usd = rates.get("XCU")
-                if xcu_per_usd and float(xcu_per_usd) > 0:
-                    usd_per_oz = 1.0 / float(xcu_per_usd)
-                    usd_per_lb = usd_per_oz * 14.5833
-                    copper_str = f"US${usd_per_lb:,.2f}/lb".replace(".", ",")
-        except Exception:
-            pass
+    # 5. Cobre (USD/lb) sin API key vía Yahoo Finance (HG=F) + respaldo API key
+    cu_price = _fetch_yahoo_quote("HG=F", browser_headers)
+    if cu_price is not None:
+        copper_str = f"US${cu_price:,.2f}/lb".replace(".", ",")
+    else:
+        copper_key = _get_secret("COPPER_API_KEY")
+        if copper_key:
+            try:
+                c_resp = requests.get(
+                    "https://api.metalpriceapi.com/v1/latest",
+                    params={"api_key": copper_key, "base": "USD", "currencies": "XCU"},
+                    headers=browser_headers,
+                    timeout=8,
+                )
+                if c_resp.ok:
+                    rates = c_resp.json().get("rates", {})
+                    xcu_per_usd = rates.get("XCU")
+                    if xcu_per_usd and float(xcu_per_usd) > 0:
+                        usd_per_oz = 1.0 / float(xcu_per_usd)
+                        usd_per_lb = usd_per_oz * 14.5833
+                        copper_str = f"US${usd_per_lb:,.2f}/lb".replace(".", ",")
+            except Exception:
+                pass
 
-    oil_key = _get_secret("OIL_API_KEY")
-    if oil_key:
-        try:
-            o_resp = requests.get(
-                "https://api.oilpriceapi.com/v1/prices/latest",
-                params={"by_code": "BRENT_CRUDE_USD"},
-                headers={"Authorization": f"Token {oil_key}", **headers},
-                timeout=8,
-            )
-            if o_resp.ok:
-                price_val = o_resp.json().get("data", {}).get("price")
-                if price_val is not None:
-                    brent_str = f"US${float(price_val):,.1f}".replace(".", ",")
-        except Exception:
-            pass
+    # 6. Petróleo Brent (USD/bbl) sin API key vía Yahoo Finance (BZ=F) + respaldo API key
+    brent_price = _fetch_yahoo_quote("BZ=F", browser_headers)
+    if brent_price is not None:
+        brent_str = f"US${brent_price:,.1f}".replace(".", ",")
+    else:
+        oil_key = _get_secret("OIL_API_KEY")
+        if oil_key:
+            try:
+                o_resp = requests.get(
+                    "https://api.oilpriceapi.com/v1/prices/latest",
+                    params={"by_code": "BRENT_CRUDE_USD"},
+                    headers={"Authorization": f"Token {oil_key}", **browser_headers},
+                    timeout=8,
+                )
+                if o_resp.ok:
+                    price_val = o_resp.json().get("data", {}).get("price")
+                    if price_val is not None:
+                        brent_str = f"US${float(price_val):,.1f}".replace(".", ",")
+            except Exception:
+                pass
 
     return {
         "temp": temp_str,
@@ -418,6 +489,21 @@ def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str,
         "copper": copper_str,
         "brent": brent_str,
     }
+
+
+def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str, str]:
+    fresh = _query_external_metrics(lat=lat, lon=lon)
+    last_good = st.session_state.get("last_good_metrics", {})
+    merged: Dict[str, str] = {}
+    for k, val in fresh.items():
+        if val not in ("N/D", "--°C"):
+            merged[k] = val
+        elif last_good.get(k) not in (None, "N/D", "--°C"):
+            merged[k] = last_good[k]
+        else:
+            merged[k] = val
+    st.session_state["last_good_metrics"] = merged
+    return merged
 
 
 def decode_qr_from_bytes(image_bytes: bytes) -> Optional[str]:
