@@ -44,7 +44,7 @@
         "[17:03:35] 🛡️ SL (-1.00%): PLTR a -1.82% ($-441.12 USD).",
         "[17:03:35] 🛡️ SL (-1.00%): MARA a -2.19% ($-533.30 USD)."
     ],
-    "ultimo_cierre_automatico": "02/12/2026",
+    "ultimo_cierre_automatico": "13/12/2026",
     "historial_rendimiento": [
         {
             "Fecha": "28/10/2026",
@@ -160,6 +160,10 @@
         },
         {
             "Fecha": "11/12/2026",
+            "Capital": 122677.07
+        },
+        {
+            "Fecha": "13/12/2026",
             "Capital": 122677.07
         }
     ]
