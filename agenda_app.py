@@ -23,6 +23,42 @@ ALERT_PRESETS = [30, 15, 10, 5, 60, 0]
 DAYS_ES = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
+FIXED_HOLIDAYS_CL: Dict[tuple[int, int], tuple[str, str]] = {
+    (1, 1): ("Año Nuevo", "New Year's Day"),
+    (5, 1): ("Día del Trabajador", "Labor Day"),
+    (5, 21): ("Glorias Navales", "Navy Day"),
+    (6, 21): ("Día Nacional de los Pueblos Indígenas", "Indigenous Peoples' Day"),
+    (6, 29): ("San Pedro y San Pablo", "St. Peter and St. Paul"),
+    (7, 16): ("Virgen del Carmen", "Our Lady of Mount Carmel"),
+    (8, 15): ("Asunción de la Virgen", "Assumption of Mary"),
+    (9, 18): ("Fiestas Patrias", "Independence Day"),
+    (9, 19): ("Glorias del Ejército", "Army Day"),
+    (10, 12): ("Encuentro de Dos Mundos", "Columbus Day"),
+    (10, 31): ("Día de las Iglesias Evangélicas y Protestantes", "Reformation Day"),
+    (11, 1): ("Día de Todos los Santos", "All Saints' Day"),
+    (12, 8): ("Inmaculada Concepción", "Immaculate Conception"),
+    (12, 25): ("Navidad", "Christmas Day"),
+}
+
+EXTRA_HOLIDAYS_2026: Dict[str, tuple[str, str]] = {
+    "2026-04-03": ("Viernes Santo", "Good Friday"),
+    "2026-04-04": ("Sábado Santo", "Holy Saturday"),
+    "2026-09-18": ("Fiestas Patrias", "Independence Day"),
+}
+
+
+def get_holiday_name(d: date, lang: str = "es") -> Optional[str]:
+    iso = d.isoformat()
+    if iso in EXTRA_HOLIDAYS_2026:
+        es_name, en_name = EXTRA_HOLIDAYS_2026[iso]
+        return en_name if lang == "en" else es_name
+    key = (d.month, d.day)
+    if key in FIXED_HOLIDAYS_CL:
+        es_name, en_name = FIXED_HOLIDAYS_CL[key]
+        return en_name if lang == "en" else es_name
+    return None
+
+
 I18N: Dict[str, Dict[str, str]] = {
     "es": {
         "page_title": "Agenda Operativa",
@@ -34,6 +70,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "view_month": "Mes",
         "new_appt_btn": "+ Nueva cita",
         "review_notes_btn": "📝 Notas ({n})",
+        "holiday_badge": "Festivo: {name}",
         "save_appt": "Guardar cita",
         "saved_msg": "Cita guardada para el {fecha} a las {hora}.",
         "cam_on": "📷 Activar cámara",
@@ -63,6 +100,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "view_month": "Month",
         "new_appt_btn": "+ New appointment",
         "review_notes_btn": "📝 Notes ({n})",
+        "holiday_badge": "Holiday: {name}",
         "save_appt": "Save appointment",
         "saved_msg": "Appointment saved for {fecha} at {hora}.",
         "cam_on": "📷 Turn on camera",
@@ -333,6 +371,16 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
+        }
+        .cal-day-holiday {
+            background: #241922;
+            border: 1px solid #6b2d4b;
+        }
+        .cal-holiday-tag {
+            color: #f472b6;
+            font-weight: 700;
+            font-size: 12px;
         }
         .cal-day-empty {
             color: #64748b;
@@ -681,6 +729,26 @@ def render_day_appointments_list(
                         st.rerun()
 
 
+def render_calendar_day_header(d_item: date, count_appts: int) -> None:
+    lang = st.session_state.get("ui_lang", "es")
+    holiday_name = get_holiday_name(d_item, lang=lang)
+    row_class = "cal-day-row cal-day-holiday" if holiday_name else "cal-day-row"
+
+    parts = []
+    if holiday_name:
+        parts.append(f'<span class="cal-holiday-tag">🎉 {t("holiday_badge", name=holiday_name)}</span>')
+    if count_appts > 0:
+        parts.append(f'<span class="cal-day-has">({count_appts})</span>')
+    elif not holiday_name:
+        parts.append('<span class="cal-day-empty">—</span>')
+
+    right_html = " · ".join(parts)
+    st.markdown(
+        f'<div class="{row_class}"><span><strong>{format_date_localized(d_item)}</strong></span><span>{right_html}</span></div>',
+        unsafe_allow_html=True,
+    )
+
+
 def render_notes_list(
     db: Dict[str, Any], show_resolved_default: bool = True, key_suffix: str = "default"
 ) -> None:
@@ -804,8 +872,16 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         )
 
     mode = st.session_state["agenda_view_mode"]
+    lang = st.session_state.get("ui_lang", "es")
 
     if mode == "day":
+        day_holiday = get_holiday_name(curr_date, lang=lang)
+        if day_holiday:
+            st.markdown(
+                f'<div class="cal-day-row cal-day-holiday"><span><strong>{formatted_day}</strong></span>'
+                f'<span class="cal-holiday-tag">🎉 {t("holiday_badge", name=day_holiday)}</span></div>',
+                unsafe_allow_html=True,
+            )
         render_day_appointments_list(db, curr_date, scope_prefix="day")
 
     elif mode == "week":
@@ -813,15 +889,7 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         for offset in range(7):
             d_item = monday + timedelta(days=offset)
             d_appts = [a for a in db["appointments"] if a.get("date") == d_item.isoformat()]
-            badge = (
-                f'<span class="cal-day-has">({len(d_appts)})</span>'
-                if d_appts
-                else '<span class="cal-day-empty">—</span>'
-            )
-            st.markdown(
-                f'<div class="cal-day-row"><span><strong>{format_date_localized(d_item)}</strong></span>{badge}</div>',
-                unsafe_allow_html=True,
-            )
+            render_calendar_day_header(d_item, len(d_appts))
             if d_appts:
                 render_day_appointments_list(db, d_item, scope_prefix=f"wk_{offset}")
 
@@ -830,15 +898,7 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         for day_num in range(1, num_days + 1):
             d_obj = date(curr_date.year, curr_date.month, day_num)
             d_appts = [a for a in db["appointments"] if a.get("date") == d_obj.isoformat()]
-            badge = (
-                f'<span class="cal-day-has">({len(d_appts)})</span>'
-                if d_appts
-                else '<span class="cal-day-empty">—</span>'
-            )
-            st.markdown(
-                f'<div class="cal-day-row"><span><strong>{format_date_localized(d_obj)}</strong></span>{badge}</div>',
-                unsafe_allow_html=True,
-            )
+            render_calendar_day_header(d_obj, len(d_appts))
             if d_appts:
                 render_day_appointments_list(db, d_obj, scope_prefix=f"mo_{day_num}")
 
