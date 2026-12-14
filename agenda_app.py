@@ -1,3 +1,4 @@
+import calendar
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
@@ -320,6 +321,28 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             font-size: 14px;
             color: #e2e8f0;
         }
+        .cal-day-row {
+            background: #141923;
+            border: 1px solid #252d3d;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-top: 6px;
+            margin-bottom: 4px;
+            font-size: 13.5px;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cal-day-empty {
+            color: #64748b;
+            font-size: 12.5px;
+        }
+        .cal-day-has {
+            color: #60a5fa;
+            font-weight: 700;
+            font-size: 12.5px;
+        }
         .appt-line-item {
             background: #1b2230;
             border-left: 4px solid #3b82f6;
@@ -572,7 +595,9 @@ def render_appointment_form(
                 st.rerun()
 
 
-def render_day_appointments_list(db: Dict[str, Any], target_date: date) -> None:
+def render_day_appointments_list(
+    db: Dict[str, Any], target_date: date, scope_prefix: str = "day"
+) -> None:
     day_appts = [a for a in db["appointments"] if a.get("date") == target_date.isoformat()]
     day_appts.sort(key=lambda a: a.get("time", "00:00"))
 
@@ -629,16 +654,18 @@ def render_day_appointments_list(db: Dict[str, Any], target_date: date) -> None:
                     "Estado",
                     options=STATUS_TYPES,
                     index=STATUS_TYPES.index(a.get("status", "Pendiente")),
-                    key=f"st_{a['id']}",
+                    key=f"st_{scope_prefix}_{a['id']}",
                 )
                 new_note = st.text_input(
                     "Nota de resultado / seguimiento",
                     value=a.get("result_note", ""),
-                    key=f"rn_{a['id']}",
+                    key=f"rn_{scope_prefix}_{a['id']}",
                 )
                 b1, b2 = st.columns(2)
                 with b1:
-                    if st.button("Guardar cambios", key=f"upd_{a['id']}", use_container_width=True):
+                    if st.button(
+                        "Guardar cambios", key=f"upd_{scope_prefix}_{a['id']}", use_container_width=True
+                    ):
                         a["status"] = new_status
                         a["result_note"] = new_note
                         if new_status in ("Realizada", "Cancelada"):
@@ -646,14 +673,20 @@ def render_day_appointments_list(db: Dict[str, Any], target_date: date) -> None:
                         save_db(db)
                         st.rerun()
                 with b2:
-                    if st.button("Eliminar", key=f"del_{a['id']}", use_container_width=True):
+                    if st.button(
+                        "Eliminar", key=f"del_{scope_prefix}_{a['id']}", use_container_width=True
+                    ):
                         db["appointments"] = [x for x in db["appointments"] if x["id"] != a["id"]]
                         save_db(db)
                         st.rerun()
 
 
-def render_notes_list(db: Dict[str, Any], show_resolved_default: bool = True) -> None:
-    show_resolved = st.checkbox(t("show_resolved"), value=show_resolved_default)
+def render_notes_list(
+    db: Dict[str, Any], show_resolved_default: bool = True, key_suffix: str = "default"
+) -> None:
+    show_resolved = st.checkbox(
+        t("show_resolved"), value=show_resolved_default, key=f"show_resolved_{key_suffix}"
+    )
     for n in db["notes"]:
         if not show_resolved and n.get("status") == "Resuelta":
             continue
@@ -667,12 +700,16 @@ def render_notes_list(db: Dict[str, Any], show_resolved_default: bool = True) ->
             c1, c2, c3 = st.columns(3)
             with c1:
                 if n.get("status") != "Resuelta":
-                    if st.button(t("mark_resolved"), key=f"res_{n['id']}", use_container_width=True):
+                    if st.button(
+                        t("mark_resolved"), key=f"res_{key_suffix}_{n['id']}", use_container_width=True
+                    ):
                         n["status"] = "Resuelta"
                         save_db(db)
                         st.rerun()
             with c2:
-                if st.button(t("to_appt"), key=f"to_appt_{n['id']}", use_container_width=True):
+                if st.button(
+                    t("to_appt"), key=f"to_appt_{key_suffix}_{n['id']}", use_container_width=True
+                ):
                     st.session_state["prefill_appt"] = {
                         "date": now_chile().date(),
                         "hour": 9,
@@ -685,7 +722,9 @@ def render_notes_list(db: Dict[str, Any], show_resolved_default: bool = True) ->
                     st.session_state["show_new_appt_form"] = True
                     st.info("Cargada en el formulario de cita en la pestaña Agenda.")
             with c3:
-                if st.button(t("delete_note"), key=f"del_n_{n['id']}", use_container_width=True):
+                if st.button(
+                    t("delete_note"), key=f"del_n_{key_suffix}_{n['id']}", use_container_width=True
+                ):
                     db["notes"] = [x for x in db["notes"] if x["id"] != n["id"]]
                     save_db(db)
                     st.rerun()
@@ -751,7 +790,7 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             if not db["notes"]:
                 st.caption("No hay notas guardadas todavía.")
             else:
-                render_notes_list(db, show_resolved_default=True)
+                render_notes_list(db, show_resolved_default=True, key_suffix="drawer")
 
     prefill = st.session_state.get("prefill_appt")
 
@@ -767,29 +806,41 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     mode = st.session_state["agenda_view_mode"]
 
     if mode == "day":
-        render_day_appointments_list(db, curr_date)
+        render_day_appointments_list(db, curr_date, scope_prefix="day")
 
     elif mode == "week":
         monday = curr_date - timedelta(days=curr_date.weekday())
         for offset in range(7):
             d_item = monday + timedelta(days=offset)
             d_appts = [a for a in db["appointments"] if a.get("date") == d_item.isoformat()]
+            badge = (
+                f'<span class="cal-day-has">({len(d_appts)})</span>'
+                if d_appts
+                else '<span class="cal-day-empty">—</span>'
+            )
+            st.markdown(
+                f'<div class="cal-day-row"><span><strong>{format_date_localized(d_item)}</strong></span>{badge}</div>',
+                unsafe_allow_html=True,
+            )
             if d_appts:
-                st.markdown(f"**{format_date_localized(d_item)} ({len(d_appts)})**")
-                render_day_appointments_list(db, d_item)
+                render_day_appointments_list(db, d_item, scope_prefix=f"wk_{offset}")
 
     elif mode == "month":
-        month_prefix = curr_date.strftime("%Y-%m")
-        m_appts = [a for a in db["appointments"] if (a.get("date") or "").startswith(month_prefix)]
-        dates_with_appts = sorted({a.get("date") for a in m_appts if a.get("date")})
-        for d_str in dates_with_appts:
-            try:
-                d_obj = date.fromisoformat(d_str)
-            except Exception:
-                continue
-            d_count = len([a for a in m_appts if a.get("date") == d_str])
-            st.markdown(f"**{format_date_localized(d_obj)} ({d_count})**")
-            render_day_appointments_list(db, d_obj)
+        _, num_days = calendar.monthrange(curr_date.year, curr_date.month)
+        for day_num in range(1, num_days + 1):
+            d_obj = date(curr_date.year, curr_date.month, day_num)
+            d_appts = [a for a in db["appointments"] if a.get("date") == d_obj.isoformat()]
+            badge = (
+                f'<span class="cal-day-has">({len(d_appts)})</span>'
+                if d_appts
+                else '<span class="cal-day-empty">—</span>'
+            )
+            st.markdown(
+                f'<div class="cal-day-row"><span><strong>{format_date_localized(d_obj)}</strong></span>{badge}</div>',
+                unsafe_allow_html=True,
+            )
+            if d_appts:
+                render_day_appointments_list(db, d_obj, scope_prefix=f"mo_{day_num}")
 
 
 def render_notes_tab(db: Dict[str, Any]) -> None:
@@ -815,7 +866,7 @@ def render_notes_tab(db: Dict[str, Any]) -> None:
             else:
                 st.warning("Escribe algo antes de guardar.")
 
-    render_notes_list(db, show_resolved_default=True)
+    render_notes_list(db, show_resolved_default=True, key_suffix="tab")
 
 
 def render_contacts_tab(db: Dict[str, Any]) -> None:
