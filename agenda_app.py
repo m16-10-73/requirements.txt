@@ -156,6 +156,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "tab_agenda": "Agenda",
         "tab_notes": "Notas",
         "tab_contacts": "Libreta (A–Z)",
+        "view_as_title": "Ver como",
         "date_focus_lbl": "Fecha actual: {fecha}",
         "view_day": "Día",
         "view_week": "Semana",
@@ -189,6 +190,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "tab_agenda": "Agenda",
         "tab_notes": "Notes",
         "tab_contacts": "Directory (A–Z)",
+        "view_as_title": "View as",
         "date_focus_lbl": "Current date: {fecha}",
         "view_day": "Day",
         "view_week": "Week",
@@ -499,35 +501,33 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             padding-bottom: 2rem !important;
             max-width: 100% !important;
         }
-        /* Mantiene botones compactos en fila sin desbordar en móvil */
+        /* Mantiene filas de botones horizontales en móvil */
         div[data-testid="stHorizontalBlock"] {
+            display: flex !important;
             flex-direction: row !important;
             flex-wrap: wrap !important;
             gap: 0.45rem !important;
             align-items: center !important;
+            width: 100% !important;
         }
         div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
-            min-width: 0 !important;
             flex: 0 0 auto !important;
             width: auto !important;
+            min-width: fit-content !important;
         }
-        .inline-btn-pair {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-            margin-top: 4px;
-            margin-bottom: 8px;
-        }
-        .inline-btn-pair .stButton {
+        div[data-testid="stHorizontalBlock"] button {
             width: auto !important;
-            display: inline-block !important;
-        }
-        .inline-btn-pair .stButton > button {
-            width: auto !important;
+            min-width: 0 !important;
             padding: 0.35rem 0.75rem !important;
             font-size: 0.88rem !important;
             white-space: nowrap !important;
+        }
+        .view-as-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-top: 6px;
+            margin-bottom: 4px;
         }
         .top-metrics-box {
             background: #141820;
@@ -559,7 +559,7 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             border: 1px solid #273247;
             border-radius: 6px;
             padding: 6px 10px;
-            margin-top: 4px;
+            margin-top: 6px;
             margin-bottom: 8px;
             font-size: 13px;
             color: #e2e8f0;
@@ -1108,40 +1108,44 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     total_notes_count = len(db["notes"])
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
-    # Fila 1 en línea y compacta: Día, Semana, Mes
-    st.markdown('<div class="inline-btn-pair">', unsafe_allow_html=True)
-    if st.button(
-        t("view_day"),
-        key="btn_mode_day",
-        type="primary" if st.session_state["agenda_view_mode"] == "day" else "secondary",
-    ):
-        st.session_state["agenda_view_mode"] = "day"
-        st.rerun()
-    if st.button(
-        t("view_week"),
-        key="btn_mode_week",
-        type="primary" if st.session_state["agenda_view_mode"] == "week" else "secondary",
-    ):
-        st.session_state["agenda_view_mode"] = "week"
-        st.rerun()
-    if st.button(
-        t("view_month"),
-        key="btn_mode_month",
-        type="primary" if st.session_state["agenda_view_mode"] == "month" else "secondary",
-    ):
-        st.session_state["agenda_view_mode"] = "month"
-        st.rerun()
-    st.markdown("</div>", unsafe_allow_html=True)
+    # Título "Ver como" + los 3 botones uno al lado del otro
+    st.markdown(f'<div class="view-as-label">{t("view_as_title")}</div>', unsafe_allow_html=True)
+    v1, v2, v3 = st.columns(3)
+    with v1:
+        if st.button(
+            t("view_day"),
+            key="btn_mode_day",
+            type="primary" if st.session_state["agenda_view_mode"] == "day" else "secondary",
+        ):
+            st.session_state["agenda_view_mode"] = "day"
+            st.rerun()
+    with v2:
+        if st.button(
+            t("view_week"),
+            key="btn_mode_week",
+            type="primary" if st.session_state["agenda_view_mode"] == "week" else "secondary",
+        ):
+            st.session_state["agenda_view_mode"] = "week"
+            st.rerun()
+    with v3:
+        if st.button(
+            t("view_month"),
+            key="btn_mode_month",
+            type="primary" if st.session_state["agenda_view_mode"] == "month" else "secondary",
+        ):
+            st.session_state["agenda_view_mode"] = "month"
+            st.rerun()
 
-    # Fila 2 en línea y compacta: + Nueva cita y Hoy
-    st.markdown('<div class="inline-btn-pair">', unsafe_allow_html=True)
-    if st.button(t("new_appt_btn"), key="btn_new_appt_inline", type="primary"):
-        st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
-        st.rerun()
-    if st.button(t("today_btn"), key="btn_today_inline"):
-        st.session_state["agenda_date"] = today_chile
-        st.rerun()
-    st.markdown("</div>", unsafe_allow_html=True)
+    # Fila ordenada con "+ Nueva cita" y "Hoy" uno al lado del otro
+    n_col, h_col = st.columns(2)
+    with n_col:
+        if st.button(t("new_appt_btn"), key="btn_new_appt_inline", type="primary"):
+            st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
+            st.rerun()
+    with h_col:
+        if st.button(t("today_btn"), key="btn_today_inline"):
+            st.session_state["agenda_date"] = today_chile
+            st.rerun()
 
     # Fecha activa abajo junto al selector y notas
     st.markdown(
