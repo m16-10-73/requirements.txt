@@ -1,4 +1,5 @@
 import calendar
+import json
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
@@ -235,6 +236,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "save_note": "Guardar nota",
         "show_resolved": "Mostrar notas resueltas",
         "mark_resolved": "Marcar resuelta",
+        "resolved_badge": "✅ RESUELTA",
         "to_appt": "Convertir en cita",
         "delete_note": "Borrar nota",
         "contacts_title": "Libreta de direcciones automática (A–Z)",
@@ -271,6 +273,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "save_note": "Save note",
         "show_resolved": "Show resolved notes",
         "mark_resolved": "Mark resolved",
+        "resolved_badge": "✅ RESOLVED",
         "to_appt": "Turn into appointment",
         "delete_note": "Delete note",
         "contacts_title": "Automatic Address Book (A–Z)",
@@ -563,8 +566,10 @@ def inject_theme_css(th: Dict[str, str]) -> None:
         f"""
         <style>
         .block-container {{
-            padding-top: 2rem !important;
+            padding-top: 3.2rem !important;
             padding-bottom: 2.2rem !important;
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
             max-width: 100% !important;
         }}
         div[data-testid="stHorizontalBlock"] {{
@@ -598,12 +603,13 @@ def inject_theme_css(th: Dict[str, str]) -> None:
         .top-metrics-box {{
             background: {th['top_bg']};
             color: {th['top_text']};
-            padding: 9px 12px;
+            padding: 10px 14px;
             border-radius: 9px;
             font-family: monospace;
             font-size: 13.5px;
             border: 1px solid {th['top_border']};
-            margin-bottom: 8px;
+            margin-top: 0.5rem;
+            margin-bottom: 10px;
         }}
         .top-row-1 {{
             display: flex;
@@ -697,6 +703,36 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             font-size: 12px;
             color: {th['appt_sub']};
             line-height: 1.35;
+        }}
+        .note-card-resolved {{
+            background: #ecfdf5;
+            border: 1.5px solid #10b981;
+            border-left: 5px solid #059669;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            color: #064e3b;
+        }}
+        .note-title-resolved {{
+            font-weight: 700;
+            color: #065f46;
+            margin-bottom: 4px;
+        }}
+        .note-badge-resolved {{
+            display: inline-block;
+            background: #10b981;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            margin-right: 6px;
+            vertical-align: middle;
+        }}
+        .note-meta-resolved {{
+            font-size: 12px;
+            color: #047857;
+            font-weight: 600;
         }}
         </style>
         """,
@@ -1099,25 +1135,29 @@ def render_notes_list(
         t("show_resolved"), value=show_resolved_default, key=f"show_resolved_{key_suffix}"
     )
     for n in db["notes"]:
-        if not show_resolved and n.get("status") == "Resuelta":
+        is_resolved = n.get("status") == "Resuelta"
+        if not show_resolved and is_resolved:
             continue
-        with st.container(border=True):
-            st.write(f"**{n.get('text')}**")
-            meta = f"Creada: {n.get('created_at')} · Estado: {n.get('status')}"
-            if n.get("person_name") or n.get("company"):
-                meta += f" · {n.get('person_name', '')} {n.get('company', '')}"
-            st.caption(meta)
 
-            c1, c2, c3 = st.columns(3)
+        meta = f"Creada: {n.get('created_at')} · Estado: {n.get('status')}"
+        if n.get("person_name") or n.get("company"):
+            meta += f" · {n.get('person_name', '')} {n.get('company', '')}"
+
+        if is_resolved:
+            st.markdown(
+                f"""
+                <div class="note-card-resolved">
+                    <div class="note-title-resolved">
+                        <span class="note-badge-resolved">{t("resolved_badge")}</span>
+                        {n.get('text')}
+                    </div>
+                    <div class="note-meta-resolved">{meta}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            c1, c2 = st.columns(2)
             with c1:
-                if n.get("status") != "Resuelta":
-                    if st.button(
-                        t("mark_resolved"), key=f"res_{key_suffix}_{n['id']}", use_container_width=True
-                    ):
-                        n["status"] = "Resuelta"
-                        save_db(db)
-                        st.rerun()
-            with c2:
                 if st.button(
                     t("to_appt"), key=f"to_appt_{key_suffix}_{n['id']}", use_container_width=True
                 ):
@@ -1132,13 +1172,48 @@ def render_notes_list(
                     }
                     st.session_state["show_new_appt_form"] = True
                     st.info("Cargada en el formulario de cita en la pestaña Agenda.")
-            with c3:
+            with c2:
                 if st.button(
                     t("delete_note"), key=f"del_n_{key_suffix}_{n['id']}", use_container_width=True
                 ):
                     db["notes"] = [x for x in db["notes"] if x["id"] != n["id"]]
                     save_db(db)
                     st.rerun()
+        else:
+            with st.container(border=True):
+                st.write(f"**{n.get('text')}**")
+                st.caption(meta)
+
+                c1, c2, c3 = st.columns(3)
+                with c1:
+                    if st.button(
+                        t("mark_resolved"), key=f"res_{key_suffix}_{n['id']}", use_container_width=True
+                    ):
+                        n["status"] = "Resuelta"
+                        save_db(db)
+                        st.rerun()
+                with c2:
+                    if st.button(
+                        t("to_appt"), key=f"to_appt_{key_suffix}_{n['id']}", use_container_width=True
+                    ):
+                        st.session_state["prefill_appt"] = {
+                            "date": now_chile().date(),
+                            "hour": 9,
+                            "time": "09:00",
+                            "title": n.get("text", "")[:80],
+                            "contact_id": n.get("contact_id"),
+                            "person_name": n.get("person_name", ""),
+                            "company": n.get("company", ""),
+                        }
+                        st.session_state["show_new_appt_form"] = True
+                        st.info("Cargada en el formulario de cita en la pestaña Agenda.")
+                with c3:
+                    if st.button(
+                        t("delete_note"), key=f"del_n_{key_suffix}_{n['id']}", use_container_width=True
+                    ):
+                        db["notes"] = [x for x in db["notes"] if x["id"] != n["id"]]
+                        save_db(db)
+                        st.rerun()
 
 
 def render_agenda_tab(db: Dict[str, Any]) -> None:
@@ -1391,7 +1466,7 @@ def render_contacts_tab(db: Dict[str, Any]) -> None:
     st.divider()
     st.download_button(
         t("backup_btn"),
-        data=__import__("json").dumps(db, ensure_ascii=False, indent=2),
+        data=json.dumps(db, ensure_ascii=False, indent=2),
         file_name=f"respaldo_agenda_{now_chile().strftime('%Y%m%d_%H%M')}.json",
         mime="application/json",
     )
