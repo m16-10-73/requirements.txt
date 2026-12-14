@@ -687,6 +687,14 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             width: auto !important;
             min-width: 0 !important;
         }}
+        .notes-row-inline div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:first-child {{
+            flex: 0 0 auto !important;
+            width: auto !important;
+        }}
+        .notes-row-inline div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:last-child {{
+            flex: 0 0 auto !important;
+            width: auto !important;
+        }}
         div[data-testid="stSelectbox"] {{
             margin-bottom: 0.25rem !important;
         }}
@@ -807,11 +815,10 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             color: #92400e;
             border: 1px solid #f59e0b;
             border-radius: 999px;
-            padding: 2px 9px;
+            padding: 3px 9px;
             font-size: 11.5px;
             font-weight: 700;
-            margin-top: 2px;
-            margin-bottom: 4px;
+            white-space: nowrap;
         }}
         .notes-badge-empty {{
             display: inline-flex;
@@ -820,11 +827,10 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             color: #57534e;
             border: 1px solid #dfd6c7;
             border-radius: 999px;
-            padding: 2px 9px;
+            padding: 3px 9px;
             font-size: 11.5px;
             font-weight: 600;
-            margin-top: 2px;
-            margin-bottom: 4px;
+            white-space: nowrap;
         }}
         .money-summary-box {{
             background: {th['money_bg']};
@@ -1485,20 +1491,24 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
             st.rerun()
 
-    if st.button(t("review_notes_btn", n=notes_badge_num), key="btn_notes_drawer_inline"):
-        st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
-        st.rerun()
-
-    if open_notes_count > 0:
-        st.markdown(
-            f'<span class="notes-badge-pending">🔔 {t("notes_pending_callout")}</span>',
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown(
-            f'<span class="notes-badge-empty">✏️ {t("notes_empty_callout")}</span>',
-            unsafe_allow_html=True,
-        )
+    st.markdown('<div class="notes-row-inline">', unsafe_allow_html=True)
+    n_col1, n_col2 = st.columns([1, 1])
+    with n_col1:
+        if st.button(t("review_notes_btn", n=notes_badge_num), key="btn_notes_drawer_inline"):
+            st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
+            st.rerun()
+    with n_col2:
+        if open_notes_count > 0:
+            st.markdown(
+                f'<span class="notes-badge-pending">🔔 {t("notes_pending_callout")}</span>',
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                f'<span class="notes-badge-empty">✏️ {t("notes_empty_callout")}</span>',
+                unsafe_allow_html=True,
+            )
+    st.markdown("</div>", unsafe_allow_html=True)
 
     picked_jump = st.date_input(
         "Ir a fecha",
