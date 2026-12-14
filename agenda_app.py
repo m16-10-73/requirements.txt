@@ -359,6 +359,7 @@ def _fetch_yahoo_quote(symbol: str, headers: Dict[str, str]) -> Optional[float]:
 def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str, str]:
     temp_str = "--°C"
     usd_str = "N/D"
+    eur_str = "N/D"
     uf_str = "N/D"
     utm_str = "N/D"
     copper_str = "N/D"
@@ -391,10 +392,13 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
         if m_resp.ok:
             m_data = m_resp.json()
             dolar = (m_data.get("dolar") or {}).get("valor")
+            euro = (m_data.get("euro") or {}).get("valor")
             uf = (m_data.get("uf") or {}).get("valor")
             utm = (m_data.get("utm") or {}).get("valor")
             if dolar is not None:
                 usd_str = _format_clp_decimal(float(dolar), 1)
+            if euro is not None:
+                eur_str = _format_clp_decimal(float(euro), 1)
             if uf is not None:
                 uf_str = _format_clp_decimal(float(uf), 2)
             if utm is not None:
@@ -402,7 +406,7 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
     except Exception:
         pass
 
-    if "N/D" in (usd_str, uf_str, utm_str):
+    if "N/D" in (usd_str, eur_str, uf_str, utm_str):
         try:
             f_resp = requests.get("https://findic.cl/api", headers=browser_headers, timeout=8)
             if f_resp.ok:
@@ -411,6 +415,10 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
                     d_val = (f_data.get("dolar") or {}).get("valor")
                     if d_val is not None:
                         usd_str = _format_clp_decimal(float(d_val), 1)
+                if eur_str == "N/D":
+                    e_val = (f_data.get("euro") or {}).get("valor")
+                    if e_val is not None:
+                        eur_str = _format_clp_decimal(float(e_val), 1)
                 if uf_str == "N/D":
                     uf_val = (f_data.get("uf") or {}).get("valor")
                     if uf_val is not None:
@@ -422,7 +430,7 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
         except Exception:
             pass
 
-    if usd_str == "N/D":
+    if usd_str == "N/D" or eur_str == "N/D":
         try:
             fx_resp = requests.get(
                 "https://open.er-api.com/v6/latest/USD",
@@ -430,9 +438,14 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
                 timeout=8,
             )
             if fx_resp.ok:
-                clp_rate = fx_resp.json().get("rates", {}).get("CLP")
-                if clp_rate is not None:
+                rates = fx_resp.json().get("rates", {})
+                clp_rate = rates.get("CLP")
+                eur_rate = rates.get("EUR")
+                if clp_rate is not None and usd_str == "N/D":
                     usd_str = _format_clp_decimal(float(clp_rate), 1)
+                if clp_rate is not None and eur_rate is not None and float(eur_rate) > 0 and eur_str == "N/D":
+                    eur_clp = float(clp_rate) / float(eur_rate)
+                    eur_str = _format_clp_decimal(eur_clp, 1)
         except Exception:
             pass
 
@@ -482,6 +495,7 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
     return {
         "temp": temp_str,
         "usd": usd_str,
+        "eur": eur_str,
         "uf": uf_str,
         "utm": utm_str,
         "copper": copper_str,
@@ -660,62 +674,83 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             padding-right: 1rem !important;
             max-width: 100% !important;
         }}
-        div[data-testid="stHorizontalBlock"] {{
+        .compact-actions-row div[data-testid="stHorizontalBlock"] {{
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
-            gap: 0.45rem !important;
+            gap: 0.35rem !important;
             align-items: center !important;
-            overflow-x: auto !important;
         }}
-        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
-            flex: 1 1 0 !important;
+        .compact-actions-row div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
+            flex: 0 0 auto !important;
             width: auto !important;
             min-width: 0 !important;
+        }}
+        .notes-inline-wrap {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 5px !important;
+            margin-top: 6px !important;
+            margin-bottom: 8px !important;
         }}
         div[data-testid="stSelectbox"] > div > div {{
             background-color: #fffdf9 !important;
             border: 1px solid #dfd6c7 !important;
+            border-bottom: 3px solid #cfc3b0 !important;
             border-radius: 10px !important;
-            box-shadow: 0 1px 2px rgba(45, 32, 16, 0.04) !important;
+            box-shadow: 0 3px 6px rgba(45, 32, 16, 0.08) !important;
         }}
-        div[data-testid="stHorizontalBlock"] button,
         .stButton > button,
         .stDownloadButton > button {{
             border-radius: 10px !important;
-            padding: 0.38rem 0.78rem !important;
-            font-size: 0.86rem !important;
+            padding: 0.34rem 0.62rem !important;
+            font-size: 0.82rem !important;
             font-weight: 600 !important;
             white-space: nowrap !important;
-            transition: all 0.16s ease !important;
-            box-shadow: 0 1px 3px rgba(45, 32, 16, 0.08) !important;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease !important;
         }}
         .stButton > button[kind="secondary"],
         .stDownloadButton > button {{
             background-color: #fffdf9 !important;
             color: #292524 !important;
-            border: 1px solid #ded4c4 !important;
+            border: 1px solid #d6cbb9 !important;
+            border-bottom: 3px solid #bfb29d !important;
+            box-shadow: 0 4px 8px rgba(45, 32, 16, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
         }}
         .stButton > button[kind="secondary"]:hover,
         .stDownloadButton > button:hover {{
-            background-color: #f4ede2 !important;
-            border-color: #c8b9a3 !important;
+            background-color: #f5eee3 !important;
+            border-color: #c2b29b !important;
             transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(45, 32, 16, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+        }}
+        .stButton > button[kind="secondary"]:active,
+        .stDownloadButton > button:active {{
+            transform: translateY(2px);
+            box-shadow: 0 1px 2px rgba(45, 32, 16, 0.12) !important;
         }}
         .stButton > button[kind="primary"] {{
             background-color: #b45309 !important;
             color: #fffdf9 !important;
             border: 1px solid #92400e !important;
+            border-bottom: 3px solid #78350f !important;
+            box-shadow: 0 4px 9px rgba(120, 53, 15, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
         }}
         .stButton > button[kind="primary"]:hover {{
             background-color: #92400e !important;
             transform: translateY(-1px);
+            box-shadow: 0 6px 13px rgba(120, 53, 15, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+        }}
+        .stButton > button[kind="primary"]:active {{
+            transform: translateY(2px);
+            box-shadow: 0 1px 3px rgba(120, 53, 15, 0.22) !important;
         }}
         div[data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: #fffdf9 !important;
             border-color: #e6dfd3 !important;
             border-radius: 12px !important;
-            box-shadow: 0 1px 4px rgba(45, 32, 16, 0.04) !important;
+            box-shadow: 0 2px 6px rgba(45, 32, 16, 0.05) !important;
         }}
         .view-as-label {{
             font-size: 12.5px;
@@ -734,7 +769,7 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             font-family: monospace;
             font-size: 13.5px;
             border: 1px solid {th['top_border']};
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
             margin-top: 0.5rem;
             margin-bottom: 10px;
         }}
@@ -749,19 +784,15 @@ def inject_theme_css(th: Dict[str, str]) -> None:
         }}
         .top-row-2 {{
             display: flex;
-            flex-wrap: wrap;
-            justify-content: flex-start;
-            gap: 6px 14px;
+            flex-direction: column;
+            gap: 5px;
             color: {th['top_sub']};
             font-size: 12.5px;
         }}
-        .notes-callout-row {{
+        .top-pair-line {{
             display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 6px;
-            margin-bottom: 8px;
             flex-wrap: wrap;
+            gap: 6px 18px;
         }}
         .notes-badge-pending {{
             display: inline-flex;
@@ -770,9 +801,10 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             color: #92400e;
             border: 1px solid #f59e0b;
             border-radius: 999px;
-            padding: 3px 10px;
-            font-size: 12px;
+            padding: 2px 9px;
+            font-size: 11.5px;
             font-weight: 700;
+            margin-left: 2px;
         }}
         .notes-badge-empty {{
             display: inline-flex;
@@ -781,9 +813,10 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             color: #57534e;
             border: 1px solid #dfd6c7;
             border-radius: 999px;
-            padding: 3px 10px;
-            font-size: 12px;
+            padding: 2px 9px;
+            font-size: 11.5px;
             font-weight: 600;
+            margin-left: 2px;
         }}
         .money-summary-box {{
             background: {th['money_bg']};
@@ -908,11 +941,18 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             <span>🌡️ <strong>{metrics['temp']}</strong></span>
         </div>
         <div class="top-row-2">
-            <span>💵 USD <strong>{metrics['usd']}</strong></span>
-            <span>📈 UF <strong>{metrics['uf']}</strong></span>
-            <span>📊 UTM <strong>{metrics['utm']}</strong></span>
-            <span>🥉 Cu <strong>{metrics['copper']}</strong></span>
-            <span>🛢️ Brent <strong>{metrics['brent']}</strong></span>
+            <div class="top-pair-line">
+                <span>💵 Dólar <strong>{metrics['usd']}</strong></span>
+                <span>💶 Euro <strong>{metrics['eur']}</strong></span>
+            </div>
+            <div class="top-pair-line">
+                <span>📈 UF <strong>{metrics['uf']}</strong></span>
+                <span>📊 UTM <strong>{metrics['utm']}</strong></span>
+            </div>
+            <div class="top-pair-line">
+                <span>🥉 Cobre <strong>{metrics['copper']}</strong></span>
+                <span>🛢️ Petróleo <strong>{metrics['brent']}</strong></span>
+            </div>
         </div>
     </div>
     """
@@ -1399,7 +1439,8 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
     st.markdown(f'<div class="view-as-label">{t("view_as_title")}</div>', unsafe_allow_html=True)
-    b1, b2, b3, b4 = st.columns([1, 1, 1, 1.4])
+    st.markdown('<div class="compact-actions-row">', unsafe_allow_html=True)
+    b1, b2, b3, b4 = st.columns([1, 1, 1, 1])
     with b1:
         if st.button(
             t("view_day"),
@@ -1428,23 +1469,23 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         if st.button(t("new_appt_btn"), key="btn_new_appt_inline", type="primary"):
             st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
             st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
 
-    notes_btn_col, notes_tag_col = st.columns([1.2, 2.2])
-    with notes_btn_col:
-        if st.button(t("review_notes_btn", n=notes_badge_num), key="btn_notes_drawer_inline"):
-            st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
-            st.rerun()
-    with notes_tag_col:
-        if open_notes_count > 0:
-            st.markdown(
-                f'<span class="notes-badge-pending">🔔 {t("notes_pending_callout")}</span>',
-                unsafe_allow_html=True,
-            )
-        else:
-            st.markdown(
-                f'<span class="notes-badge-empty">✏️ {t("notes_empty_callout")}</span>',
-                unsafe_allow_html=True,
-            )
+    st.markdown('<div class="notes-inline-wrap">', unsafe_allow_html=True)
+    if st.button(t("review_notes_btn", n=notes_badge_num), key="btn_notes_drawer_inline"):
+        st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
+        st.rerun()
+    if open_notes_count > 0:
+        st.markdown(
+            f'<span class="notes-badge-pending">🔔 {t("notes_pending_callout")}</span>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            f'<span class="notes-badge-empty">✏️ {t("notes_empty_callout")}</span>',
+            unsafe_allow_html=True,
+        )
+    st.markdown("</div>", unsafe_allow_html=True)
 
     picked_jump = st.date_input(
         "Ir a fecha",
