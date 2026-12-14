@@ -668,44 +668,50 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             color: #1f2937 !important;
         }}
         .block-container {{
-            padding-top: 3.2rem !important;
-            padding-bottom: 2.2rem !important;
-            padding-left: 1rem !important;
-            padding-right: 1rem !important;
+            padding-top: 2.6rem !important;
+            padding-bottom: 1.8rem !important;
+            padding-left: 0.7rem !important;
+            padding-right: 0.7rem !important;
             max-width: 100% !important;
         }}
-        .compact-actions-row div[data-testid="stHorizontalBlock"] {{
+        div[data-testid="stHorizontalBlock"] {{
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
-            gap: 0.35rem !important;
+            gap: 0.28rem !important;
             align-items: center !important;
+            width: 100% !important;
         }}
-        .compact-actions-row div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
-            flex: 0 0 auto !important;
+        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
+            flex: 1 1 0 !important;
             width: auto !important;
             min-width: 0 !important;
         }}
-        .notes-inline-wrap {{
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 5px !important;
-            margin-top: 6px !important;
-            margin-bottom: 8px !important;
+        div[data-testid="stSelectbox"] {{
+            margin-bottom: 0.25rem !important;
         }}
         div[data-testid="stSelectbox"] > div > div {{
             background-color: #fffdf9 !important;
             border: 1px solid #dfd6c7 !important;
             border-bottom: 3px solid #cfc3b0 !important;
-            border-radius: 10px !important;
+            border-radius: 9px !important;
+            min-height: 36px !important;
             box-shadow: 0 3px 6px rgba(45, 32, 16, 0.08) !important;
+        }}
+        div[data-testid="stSelectbox"] > div > div > div {{
+            font-size: 0.8rem !important;
+            padding-top: 2px !important;
+            padding-bottom: 2px !important;
+        }}
+        .stButton, .stDownloadButton {{
+            margin-bottom: 0.15rem !important;
         }}
         .stButton > button,
         .stDownloadButton > button {{
-            border-radius: 10px !important;
-            padding: 0.34rem 0.62rem !important;
-            font-size: 0.82rem !important;
+            border-radius: 9px !important;
+            padding: 0.3rem 0.38rem !important;
+            min-height: 34px !important;
+            font-size: 0.76rem !important;
             font-weight: 600 !important;
             white-space: nowrap !important;
             transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease !important;
@@ -753,46 +759,46 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             box-shadow: 0 2px 6px rgba(45, 32, 16, 0.05) !important;
         }}
         .view-as-label {{
-            font-size: 12.5px;
+            font-size: 11.5px;
             font-weight: 700;
             letter-spacing: 0.04em;
             text-transform: uppercase;
             color: #57534e;
-            margin-top: 8px;
-            margin-bottom: 4px;
+            margin-top: 4px;
+            margin-bottom: 3px;
         }}
         .top-metrics-box {{
             background: {th['top_bg']};
             color: {th['top_text']};
-            padding: 11px 14px;
+            padding: 10px 13px;
             border-radius: 11px;
             font-family: monospace;
-            font-size: 13.5px;
+            font-size: 13px;
             border: 1px solid {th['top_border']};
             box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
-            margin-top: 0.5rem;
-            margin-bottom: 10px;
+            margin-top: 0.3rem;
+            margin-bottom: 7px;
         }}
         .top-row-1 {{
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
-            gap: 8px 14px;
-            padding-bottom: 8px;
-            margin-bottom: 8px;
+            gap: 6px 12px;
+            padding-bottom: 7px;
+            margin-bottom: 7px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.22);
         }}
         .top-row-2 {{
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px;
             color: {th['top_sub']};
-            font-size: 12.5px;
+            font-size: 12px;
         }}
         .top-pair-line {{
             display: flex;
             flex-wrap: wrap;
-            gap: 6px 18px;
+            gap: 6px 16px;
         }}
         .notes-badge-pending {{
             display: inline-flex;
@@ -804,7 +810,8 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             padding: 2px 9px;
             font-size: 11.5px;
             font-weight: 700;
-            margin-left: 2px;
+            margin-top: 2px;
+            margin-bottom: 4px;
         }}
         .notes-badge-empty {{
             display: inline-flex;
@@ -816,15 +823,16 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             padding: 2px 9px;
             font-size: 11.5px;
             font-weight: 600;
-            margin-left: 2px;
+            margin-top: 2px;
+            margin-bottom: 4px;
         }}
         .money-summary-box {{
             background: {th['money_bg']};
             border: 1px solid {th['money_border']};
             border-radius: 9px;
             padding: 8px 12px;
-            margin-top: 6px;
-            margin-bottom: 8px;
+            margin-top: 5px;
+            margin-bottom: 7px;
             font-size: 12.5px;
             color: #1f2937;
             display: flex;
@@ -837,7 +845,7 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             border-left: 4px solid {th['day_accent']};
             border-radius: 8px;
             padding: 7px 11px;
-            margin-top: 9px;
+            margin-top: 8px;
             margin-bottom: 5px;
             font-size: 13.5px;
             color: {th['day_text']};
@@ -1439,13 +1447,13 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
     st.markdown(f'<div class="view-as-label">{t("view_as_title")}</div>', unsafe_allow_html=True)
-    st.markdown('<div class="compact-actions-row">', unsafe_allow_html=True)
-    b1, b2, b3, b4 = st.columns([1, 1, 1, 1])
+    b1, b2, b3, b4 = st.columns([0.8, 1.05, 0.85, 1.35])
     with b1:
         if st.button(
             t("view_day"),
             key="btn_mode_day",
             type="primary" if st.session_state["agenda_view_mode"] == "day" else "secondary",
+            use_container_width=True,
         ):
             st.session_state["agenda_view_mode"] = "day"
             st.rerun()
@@ -1454,6 +1462,7 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             t("view_week"),
             key="btn_mode_week",
             type="primary" if st.session_state["agenda_view_mode"] == "week" else "secondary",
+            use_container_width=True,
         ):
             st.session_state["agenda_view_mode"] = "week"
             st.rerun()
@@ -1462,19 +1471,24 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             t("view_month"),
             key="btn_mode_month",
             type="primary" if st.session_state["agenda_view_mode"] == "month" else "secondary",
+            use_container_width=True,
         ):
             st.session_state["agenda_view_mode"] = "month"
             st.rerun()
     with b4:
-        if st.button(t("new_appt_btn"), key="btn_new_appt_inline", type="primary"):
+        if st.button(
+            t("new_appt_btn"),
+            key="btn_new_appt_inline",
+            type="primary",
+            use_container_width=True,
+        ):
             st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
             st.rerun()
-    st.markdown("</div>", unsafe_allow_html=True)
 
-    st.markdown('<div class="notes-inline-wrap">', unsafe_allow_html=True)
     if st.button(t("review_notes_btn", n=notes_badge_num), key="btn_notes_drawer_inline"):
         st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
         st.rerun()
+
     if open_notes_count > 0:
         st.markdown(
             f'<span class="notes-badge-pending">🔔 {t("notes_pending_callout")}</span>',
@@ -1485,7 +1499,6 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             f'<span class="notes-badge-empty">✏️ {t("notes_empty_callout")}</span>',
             unsafe_allow_html=True,
         )
-    st.markdown("</div>", unsafe_allow_html=True)
 
     picked_jump = st.date_input(
         "Ir a fecha",
