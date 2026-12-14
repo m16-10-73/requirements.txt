@@ -38,7 +38,7 @@
         "[17:03:59] 🛡️ SL (-0.75%): PFE a -0.76% ($-151.83 USD).",
         "[17:31:40] 🛡️ SL (-0.75%): PG a -0.82% ($-164.91 USD)."
     ],
-    "ultimo_cierre_automatico": "02/12/2026",
+    "ultimo_cierre_automatico": "13/12/2026",
     "historial_rendimiento": [
         {
             "Fecha": "28/10/2026",
@@ -154,6 +154,10 @@
         },
         {
             "Fecha": "11/12/2026",
+            "Capital": 100328.14
+        },
+        {
+            "Fecha": "13/12/2026",
             "Capital": 100328.14
         }
     ]
