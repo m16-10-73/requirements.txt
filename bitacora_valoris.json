@@ -1,24 +1,8 @@
 {
-    "capital_inicial": 100328.14,
-    "ganancia_cerrada": -513.9011231149929,
-    "posiciones": [
-        {
-            "ticker": "CSCO",
-            "precio_entrada": 117.58,
-            "acciones": 170.6551
-        },
-        {
-            "ticker": "T",
-            "precio_entrada": 22.53,
-            "acciones": 890.6182
-        },
-        {
-            "ticker": "MCD",
-            "precio_entrada": 283.78,
-            "acciones": 70.7084
-        }
-    ],
-    "peak_flotante": 1.0754737687593496,
+    "capital_inicial": 100557.49,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
         "[15:01:24] 🛡️ STOP LOSS INDIVIDUAL: Cierre en CSCO a -5.44% ($-1082.59 USD). Posición liquidada a caja.",
@@ -177,6 +161,10 @@
         {
             "Fecha": "13/12/2026",
             "Capital": 100328.14
+        },
+        {
+            "Fecha": "14/12/2026",
+            "Capital": 100557.49
         }
     ]
 }
