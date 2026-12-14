@@ -1,7 +1,33 @@
 {
     "capital_inicial": 100328.14,
     "ganancia_cerrada": 0.0,
-    "posiciones": [],
+    "posiciones": [
+        {
+            "ticker": "CSCO",
+            "precio_entrada": 117.58,
+            "acciones": 170.6551
+        },
+        {
+            "ticker": "MMM",
+            "precio_entrada": 186.55,
+            "acciones": 107.5617
+        },
+        {
+            "ticker": "JNJ",
+            "precio_entrada": 258.48,
+            "acciones": 77.6293
+        },
+        {
+            "ticker": "T",
+            "precio_entrada": 22.53,
+            "acciones": 890.6182
+        },
+        {
+            "ticker": "MCD",
+            "precio_entrada": 283.78,
+            "acciones": 70.7084
+        }
+    ],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
