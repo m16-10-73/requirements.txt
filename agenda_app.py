@@ -19,6 +19,90 @@ ACTION_TYPES = ["Reunión", "Llamar", "Enviar email", "Responder solicitud", "Tr
 STATUS_TYPES = ["Pendiente", "Realizada", "Reprogramada", "Cancelada"]
 ALERT_PRESETS = [30, 15, 10, 5, 60, 0]
 
+DAYS_ES = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+I18N: Dict[str, Dict[str, str]] = {
+    "es": {
+        "page_title": "Agenda Operativa",
+        "tab_agenda": "Agenda por hora",
+        "tab_notes": "Notas",
+        "tab_contacts": "Libreta (A–Z)",
+        "day_label": "Día",
+        "total_appts": "Total citas del día",
+        "no_appts": "Sin citas",
+        "one_appt": "1 cita",
+        "many_appts": "{n} citas",
+        "add_appt": "+ Cita",
+        "add_more": "+ Otra",
+        "new_appt_exp": "+ Agendar nueva cita / acción",
+        "save_appt": "Guardar cita",
+        "saved_msg": "Cita guardada para el {fecha} a las {hora}.",
+        "cam_on": "📷 Activar cámara para foto",
+        "cam_off": "✖ Apagar / ocultar cámara",
+        "notes_title": "Notas rápidas (sin horario fijo)",
+        "notes_caption": "Para anotar cosas al vuelo —ej. *'Hoy vi a mi amiga XX, llamar para confirmar cita'*— sin forzar una hora.",
+        "save_note": "Guardar nota",
+        "show_resolved": "Mostrar notas resueltas",
+        "mark_resolved": "Marcar resuelta",
+        "to_appt": "Convertir en cita",
+        "delete_note": "Borrar nota",
+        "contacts_title": "Libreta de direcciones automática (A–Z)",
+        "contacts_caption": "Se alimenta en paralelo al guardar citas o notas con persona o empresa.",
+        "search_placeholder": "Buscar por nombre, empresa, teléfono, email o dirección",
+        "sort_label": "Ordenar A–Z por",
+        "sort_person": "Persona",
+        "sort_company": "Empresa",
+        "backup_btn": "Respaldar base completa (JSON)",
+        "lang_label": "Idioma",
+    },
+    "en": {
+        "page_title": "Operational Agenda",
+        "tab_agenda": "Hourly Agenda",
+        "tab_notes": "Notes",
+        "tab_contacts": "Directory (A–Z)",
+        "day_label": "Day",
+        "total_appts": "Total appointments today",
+        "no_appts": "No appointments",
+        "one_appt": "1 appointment",
+        "many_appts": "{n} appointments",
+        "add_appt": "+ Add",
+        "add_more": "+ More",
+        "new_appt_exp": "+ Schedule new appointment / action",
+        "save_appt": "Save appointment",
+        "saved_msg": "Appointment saved for {fecha} at {hora}.",
+        "cam_on": "📷 Turn on camera for photo",
+        "cam_off": "✖ Turn off / hide camera",
+        "notes_title": "Quick notes (no fixed time)",
+        "notes_caption": "For quick reminders without forcing a time slot.",
+        "save_note": "Save note",
+        "show_resolved": "Show resolved notes",
+        "mark_resolved": "Mark resolved",
+        "to_appt": "Turn into appointment",
+        "delete_note": "Delete note",
+        "contacts_title": "Automatic Address Book (A–Z)",
+        "contacts_caption": "Updated in parallel when saving appointments or notes with a person or company.",
+        "search_placeholder": "Search by name, company, phone, email or address",
+        "sort_label": "Sort A–Z by",
+        "sort_person": "Person",
+        "sort_company": "Company",
+        "backup_btn": "Backup full database (JSON)",
+        "lang_label": "Language",
+    },
+}
+
+
+def t(key: str, **kwargs: Any) -> str:
+    lang = st.session_state.get("ui_lang", "es")
+    template = I18N.get(lang, I18N["es"]).get(key, key)
+    return template.format(**kwargs) if kwargs else template
+
+
+def format_date_localized(d: date) -> str:
+    lang = st.session_state.get("ui_lang", "es")
+    day_name = DAYS_EN[d.weekday()] if lang == "en" else DAYS_ES[d.weekday()]
+    return f"{day_name} {d.strftime('%d-%m-%Y')}"
+
 
 def now_chile() -> datetime:
     return datetime.now(TZ_CHILE)
@@ -167,13 +251,7 @@ def show_alert_modal(appt: Dict[str, Any], current_dt: datetime) -> None:
     c1, c2, c3, c4 = st.columns(4)
     db = st.session_state["agenda_db"]
 
-    def _find_appt() -> Optional[Dict[str, Any]]:
-        for item in db["appointments"]:
-            if item["id"] == appt["id"]:
-                return item
-        return None
-
-    target = _find_appt()
+    target = next((item for item in db["appointments"] if item["id"] == appt["id"]), None)
     if target is None:
         return
 
@@ -214,43 +292,86 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
     st.markdown(
         """
         <style>
-        .top-bar-line {
+        .block-container {
+            padding-top: 2.6rem !important;
+            padding-bottom: 2rem !important;
+        }
+        .top-bar-wrap {
             background: #141820;
             color: #f3f6fa;
-            padding: 8px 14px;
+            padding: 8px 12px;
             border-radius: 8px;
             font-family: monospace;
-            font-size: 14px;
-            white-space: nowrap;
-            overflow-x: auto;
+            font-size: 13.5px;
             border: 1px solid #2b3240;
             margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            align-items: center;
+            justify-content: space-between;
         }
-        .hour-cell {
-            font-weight: 700;
-            font-size: 16px;
-            padding-top: 6px;
-            color: #d0d7de;
+        .top-bar-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            align-items: center;
         }
-        .appt-card {
-            background: #1b212c;
-            border-left: 4px solid #3b82f6;
-            padding: 8px 12px;
+        .hour-slot-header {
+            background: #161b24;
+            border: 1px solid #262e3d;
             border-radius: 6px;
-            margin-bottom: 6px;
+            padding: 6px 10px;
+            margin-top: 4px;
+            margin-bottom: 4px;
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+        .hour-slot-empty {
+            border-bottom: 1px solid #222733;
+            padding: 5px 8px;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        .appt-line-item {
+            background: #1b2230;
+            border-left: 4px solid #3b82f6;
+            border-radius: 5px;
+            padding: 6px 10px;
+            margin-bottom: 4px;
+            font-size: 14px;
+            color: #f8fafc;
+            line-height: 1.35;
+        }
+        .appt-line-title {
+            font-weight: 600;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .appt-line-sub {
+            font-size: 12px;
+            color: #93c5fd;
         }
         </style>
         """,
         unsafe_allow_html=True,
     )
-    line = (
-        f"🕒 {curr.strftime('%H:%M')} · "
-        f"🌡️ {metrics['temp']} · "
-        f"💵 USD {metrics['usd']} · "
-        f"📈 UF {metrics['uf']} · "
-        f"📊 UTM {metrics['utm']}"
-    )
-    st.markdown(f'<div class="top-bar-line">{line}</div>', unsafe_allow_html=True)
+    html_bar = f"""
+    <div class="top-bar-wrap">
+        <div class="top-bar-group">
+            <span>🕒 <strong>{curr.strftime('%H:%M')}</strong></span>
+            <span>🌡️ <strong>{metrics['temp']}</strong></span>
+        </div>
+        <div class="top-bar-group">
+            <span>💵 USD <strong>{metrics['usd']}</strong></span>
+            <span>📈 UF <strong>{metrics['uf']}</strong></span>
+            <span>📊 UTM <strong>{metrics['utm']}</strong></span>
+        </div>
+    </div>
+    """
+    st.markdown(html_bar, unsafe_allow_html=True)
 
 
 def render_appointment_form(
@@ -261,6 +382,10 @@ def render_appointment_form(
     key_prefix: str = "new_appt",
 ) -> None:
     prefill = prefill or {}
+    cam_flag_key = f"{key_prefix}_cam_enabled"
+    if cam_flag_key not in st.session_state:
+        st.session_state[cam_flag_key] = False
+
     contacts_list = sorted_contacts(db["contacts"], by="person")
     contact_options = ["— Nuevo / Manual —"] + [
         f"{c.get('person_name') or 'Sin nombre'} ({c.get('company') or 'Sin empresa'})"
@@ -280,17 +405,39 @@ def render_appointment_form(
         index=selected_idx,
         key=f"{key_prefix}_contact_pick",
     )
-    picked_contact = contacts_list[chosen_label_index - 1] if (
-        chosen_label_index := contact_options.index(chosen_label)
-    ) > 0 else {}
+    chosen_label_index = contact_options.index(chosen_label)
+    picked_contact = contacts_list[chosen_label_index - 1] if chosen_label_index > 0 else {}
+
+    cam_col1, _ = st.columns([1.6, 2])
+    with cam_col1:
+        if not st.session_state[cam_flag_key]:
+            if st.button(t("cam_on"), key=f"{key_prefix}_btn_cam_on"):
+                st.session_state[cam_flag_key] = True
+                st.rerun()
+        else:
+            if st.button(t("cam_off"), key=f"{key_prefix}_btn_cam_off"):
+                st.session_state[cam_flag_key] = False
+                st.rerun()
+
+    cam_photo = None
+    if st.session_state[cam_flag_key]:
+        cam_photo = st.camera_input("Toma la foto y luego guarda la cita abajo", key=f"{key_prefix}_cam")
 
     with st.form(key=f"{key_prefix}_form", clear_on_submit=True):
-        c1, c2, c3, c4 = st.columns([1.2, 1.2, 1.5, 1.3])
+        c1, c2 = st.columns(2)
         with c1:
             appt_date = st.date_input(
                 "Fecha",
                 value=prefill.get("date", selected_date),
                 key=f"{key_prefix}_date",
+            )
+            action_type = st.selectbox(
+                "Tipo de acción",
+                options=ACTION_TYPES,
+                index=ACTION_TYPES.index(prefill["action_type"])
+                if prefill.get("action_type") in ACTION_TYPES
+                else 0,
+                key=f"{key_prefix}_action",
             )
         with c2:
             hora_opts = [f"{h:02d}:{m:02d}" for h in range(6, 23) for m in (0, 15, 30, 45)]
@@ -303,16 +450,6 @@ def render_appointment_form(
                 index=hora_opts.index(default_hhmm),
                 key=f"{key_prefix}_time",
             )
-        with c3:
-            action_type = st.selectbox(
-                "Tipo de acción",
-                options=ACTION_TYPES,
-                index=ACTION_TYPES.index(prefill["action_type"])
-                if prefill.get("action_type") in ACTION_TYPES
-                else 0,
-                key=f"{key_prefix}_action",
-            )
-        with c4:
             alert_mins = st.selectbox(
                 "Aviso previo (min)",
                 options=ALERT_PRESETS,
@@ -369,8 +506,7 @@ def render_appointment_form(
                 key=f"{key_prefix}_social",
             )
 
-        with st.expander("+ Captura de foto, QR y adjuntos"):
-            cam_photo = st.camera_input("Tomar foto ahora", key=f"{key_prefix}_cam")
+        with st.expander("+ QR y adjuntos (fotos, videos, archivos)"):
             qr_img = st.file_uploader(
                 "Escanear QR desde imagen/foto",
                 type=["png", "jpg", "jpeg", "webp"],
@@ -386,7 +522,7 @@ def render_appointment_form(
                 key=f"{key_prefix}_files",
             )
 
-        submitted = st.form_submit_button("Guardar cita", type="primary", use_container_width=True)
+        submitted = st.form_submit_button(t("save_appt"), type="primary", use_container_width=True)
         if submitted:
             if not title.strip():
                 st.warning("Escribe un motivo o descripción corta para la cita.")
@@ -409,8 +545,6 @@ def render_appointment_form(
                     decoded = decode_qr_from_bytes(raw_qr)
                     if decoded:
                         qr_codes.append(decoded)
-                    else:
-                        st.info("Imagen QR guardada; si no se leyó automáticamente, puedes pegarla en el campo de texto.")
 
                 if qr_manual.strip():
                     qr_codes.append(qr_manual.strip())
@@ -438,8 +572,12 @@ def render_appointment_form(
                         "qr_codes": qr_codes,
                     },
                 )
+                st.session_state["agenda_date"] = appt_date
+                st.session_state[cam_flag_key] = False
                 st.session_state.pop("prefill_appt", None)
-                st.success("Cita guardada y libreta actualizada.")
+                st.session_state["last_saved_msg"] = t(
+                    "saved_msg", fecha=appt_date.strftime("%d-%m-%Y"), hora=appt_time
+                )
                 st.rerun()
 
 
@@ -447,7 +585,10 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     if "agenda_date" not in st.session_state:
         st.session_state["agenda_date"] = now_chile().date()
 
-    nav1, nav2, nav3, nav4 = st.columns([1, 2, 1, 1.5])
+    if st.session_state.get("last_saved_msg"):
+        st.success(st.session_state.pop("last_saved_msg"))
+
+    nav1, nav2, nav3, nav4 = st.columns([1, 2, 1, 1.3])
     with nav1:
         if st.button("< Ayer", use_container_width=True):
             st.session_state["agenda_date"] -= timedelta(days=1)
@@ -466,15 +607,21 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             st.session_state["agenda_date"] += timedelta(days=1)
             st.rerun()
     with nav4:
-        if st.button("Ir a Hoy", use_container_width=True):
+        if st.button("Hoy", use_container_width=True):
             st.session_state["agenda_date"] = now_chile().date()
             st.rerun()
 
     curr_date = st.session_state["agenda_date"]
-    st.caption(f"Mostrando día: **{curr_date.strftime('%A %d-%m-%Y')}** (puedes agregar varias citas en una misma hora)")
+    day_appts = [a for a in db["appointments"] if a.get("date") == curr_date.isoformat()]
+    day_appts.sort(key=lambda a: a.get("time", "00:00"))
+
+    st.markdown(
+        f"**{t('day_label')}:** {format_date_localized(curr_date)} · "
+        f"**{t('total_appts')}:** {len(day_appts)}"
+    )
 
     prefill = st.session_state.get("prefill_appt")
-    with st.expander("Nueva cita / acción", expanded=bool(prefill)):
+    with st.expander(t("new_appt_exp"), expanded=bool(prefill)):
         render_appointment_form(
             db,
             selected_date=curr_date,
@@ -483,97 +630,107 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             key_prefix="main_agenda",
         )
 
-    day_appts = [a for a in db["appointments"] if a.get("date") == curr_date.isoformat()]
-    day_appts.sort(key=lambda a: a.get("time", "00:00"))
-
     for hour in range(7, 22):
         hour_prefix = f"{hour:02d}:"
         slot_appts = [a for a in day_appts if a.get("time", "").startswith(hour_prefix)]
+        count_slot = len(slot_appts)
 
-        col_h, col_body = st.columns([1, 7])
-        with col_h:
-            st.markdown(f'<div class="hour-cell">{hour:02d}:00</div>', unsafe_allow_html=True)
-            if st.button("+", key=f"add_h_{hour}", help=f"Agregar cita en bloque {hour:02d}:xx"):
-                st.session_state["prefill_appt"] = {"date": curr_date, "hour": hour, "time": f"{hour:02d}:00"}
-                st.rerun()
-
-        with col_body:
-            if not slot_appts:
+        if count_slot == 0:
+            c_left, c_right = st.columns([5, 1])
+            with c_left:
                 st.markdown(
-                    "<div style='color:#6b7280; font-size:13px; padding:6px 0; border-bottom:1px solid #222733;'>—</div>",
+                    f'<div class="hour-slot-empty"><strong>{hour:02d}:00</strong> · {t("no_appts")}</div>',
                     unsafe_allow_html=True,
                 )
-            else:
-                for a in slot_appts:
-                    contact_line = " · ".join(
-                        x for x in [a.get("person_name"), a.get("company"), a.get("phone")] if x
+            with c_right:
+                if st.button(t("add_appt"), key=f"add_h_{hour}", use_container_width=True):
+                    st.session_state["prefill_appt"] = {
+                        "date": curr_date,
+                        "hour": hour,
+                        "time": f"{hour:02d}:00",
+                    }
+                    st.rerun()
+        else:
+            label_count = t("one_appt") if count_slot == 1 else t("many_appts", n=count_slot)
+            c_left, c_right = st.columns([5, 1])
+            with c_left:
+                st.markdown(
+                    f'<div class="hour-slot-header"><strong>{hour:02d}:00</strong> · '
+                    f'<span style="color:#60a5fa; font-weight:700;">({label_count})</span></div>',
+                    unsafe_allow_html=True,
+                )
+            with c_right:
+                if st.button(t("add_more"), key=f"add_more_h_{hour}", use_container_width=True):
+                    st.session_state["prefill_appt"] = {
+                        "date": curr_date,
+                        "hour": hour,
+                        "time": f"{hour:02d}:00",
+                    }
+                    st.rerun()
+
+            for idx, a in enumerate(slot_appts, start=1):
+                first_line_title = (a.get("title") or "").splitlines()[0].strip()
+                who_str = " · ".join(x for x in [a.get("person_name"), a.get("company")] if x)
+                extras = [a.get("status", "Pendiente")]
+                if a.get("alert_minutes"):
+                    extras.append(f"🔔 -{a['alert_minutes']}m")
+                if a.get("attachments"):
+                    extras.append(f"📎 {len(a['attachments'])}")
+
+                st.markdown(
+                    f"""
+                    <div class="appt-line-item">
+                        <span class="appt-line-title">{idx}. {a.get('time')} — {first_line_title}</span>
+                        <span class="appt-line-sub">[{a.get('action_type')}] {who_str + ' · ' if who_str else ''}{' · '.join(extras)}</span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+                with st.expander(f"Detalle / editar #{idx} ({a.get('time')} - {first_line_title[:28]})", expanded=False):
+                    if a.get("phone"):
+                        st.write(f"**Teléfono:** {a['phone']}")
+                    if a.get("address"):
+                        st.write(f"**Dirección:** {a['address']}")
+                    if a.get("email"):
+                        st.write(f"**Email:** {a['email']}")
+                    if a.get("website") or a.get("social"):
+                        st.write(f"**Web:** {a.get('website', '—')} | **Redes:** {a.get('social', '—')}")
+                    for q in a.get("qr_codes", []):
+                        st.code(q, language="text")
+                    for att in a.get("attachments", []):
+                        st.write(f"- {att.get('name')} ({att.get('kind')})")
+
+                    new_status = st.selectbox(
+                        "Estado",
+                        options=STATUS_TYPES,
+                        index=STATUS_TYPES.index(a.get("status", "Pendiente")),
+                        key=f"st_{a['id']}",
                     )
-                    att_count = len(a.get("attachments", []))
-                    qr_count = len(a.get("qr_codes", []))
-                    badge_extras = []
-                    if att_count:
-                        badge_extras.append(f"📎 {att_count}")
-                    if qr_count:
-                        badge_extras.append(f"QR {qr_count}")
-                    if a.get("alert_minutes"):
-                        badge_extras.append(f"🔔 -{a['alert_minutes']}m")
-
-                    st.markdown(
-                        f"""
-                        <div class="appt-card">
-                            <strong>{a.get('time')} · [{a.get('action_type')}] {a.get('title')}</strong>
-                            <span style="float:right; font-size:12px; color:#93c5fd;">{a.get('status')} · {' '.join(badge_extras)}</span><br/>
-                            <span style="font-size:13px; color:#cbd5e1;">{contact_line}</span>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
+                    new_note = st.text_input(
+                        "Nota de resultado / seguimiento",
+                        value=a.get("result_note", ""),
+                        key=f"rn_{a['id']}",
                     )
-
-                    with st.expander(f"Gestionar ({a.get('time')} - {a.get('title')})", expanded=False):
-                        st.write(f"**Estado:** {a.get('status')}")
-                        if a.get("address"):
-                            st.write(f"**Dirección:** {a['address']}")
-                        if a.get("email"):
-                            st.write(f"**Email:** {a['email']}")
-                        if a.get("website"):
-                            st.write(f"**Web:** {a['website']} | **Redes:** {a.get('social', '')}")
-                        for q in a.get("qr_codes", []):
-                            st.code(q, language="text")
-                        for att in a.get("attachments", []):
-                            st.write(f"- {att.get('name')} ({att.get('kind')}) -> `{att.get('stored_path')}`")
-
-                        new_status = st.selectbox(
-                            "Cambiar estado",
-                            options=STATUS_TYPES,
-                            index=STATUS_TYPES.index(a.get("status", "Pendiente")),
-                            key=f"st_{a['id']}",
-                        )
-                        new_note = st.text_input(
-                            "Nota de resultado / seguimiento",
-                            value=a.get("result_note", ""),
-                            key=f"rn_{a['id']}",
-                        )
-                        b1, b2 = st.columns(2)
-                        with b1:
-                            if st.button("Actualizar cita", key=f"upd_{a['id']}", use_container_width=True):
-                                a["status"] = new_status
-                                a["result_note"] = new_note
-                                if new_status in ("Realizada", "Cancelada"):
-                                    a["alert_dismissed"] = True
-                                save_db(db)
-                                st.rerun()
-                        with b2:
-                            if st.button("Eliminar cita", key=f"del_{a['id']}", use_container_width=True):
-                                db["appointments"] = [x for x in db["appointments"] if x["id"] != a["id"]]
-                                save_db(db)
-                                st.rerun()
+                    b1, b2 = st.columns(2)
+                    with b1:
+                        if st.button("Guardar cambios", key=f"upd_{a['id']}", use_container_width=True):
+                            a["status"] = new_status
+                            a["result_note"] = new_note
+                            if new_status in ("Realizada", "Cancelada"):
+                                a["alert_dismissed"] = True
+                            save_db(db)
+                            st.rerun()
+                    with b2:
+                        if st.button("Eliminar", key=f"del_{a['id']}", use_container_width=True):
+                            db["appointments"] = [x for x in db["appointments"] if x["id"] != a["id"]]
+                            save_db(db)
+                            st.rerun()
 
 
 def render_notes_tab(db: Dict[str, Any]) -> None:
-    st.subheader("Notas rápidas (sin horario fijo)")
-    st.caption(
-        "Para anotar cosas al vuelo —ej. *'Hoy vi a mi amiga XX, llamar para confirmar cita'*— sin forzar una hora."
-    )
+    st.subheader(t("notes_title"))
+    st.caption(t("notes_caption"))
 
     with st.form("quick_note_form", clear_on_submit=True):
         note_text = st.text_area(
@@ -586,7 +743,7 @@ def render_notes_tab(db: Dict[str, Any]) -> None:
             n_person = st.text_input("Persona asociada (opcional)")
         with c2:
             n_company = st.text_input("Empresa asociada (opcional)")
-        if st.form_submit_button("Guardar nota", type="primary"):
+        if st.form_submit_button(t("save_note"), type="primary"):
             if note_text.strip():
                 add_note(db, note_text, n_person, n_company)
                 st.success("Nota guardada.")
@@ -594,7 +751,7 @@ def render_notes_tab(db: Dict[str, Any]) -> None:
             else:
                 st.warning("Escribe algo antes de guardar.")
 
-    show_resolved = st.checkbox("Mostrar notas resueltas", value=False)
+    show_resolved = st.checkbox(t("show_resolved"), value=False)
     for n in db["notes"]:
         if not show_resolved and n.get("status") == "Resuelta":
             continue
@@ -608,12 +765,12 @@ def render_notes_tab(db: Dict[str, Any]) -> None:
             c1, c2, c3 = st.columns(3)
             with c1:
                 if n.get("status") != "Resuelta":
-                    if st.button("Marcar resuelta", key=f"res_{n['id']}", use_container_width=True):
+                    if st.button(t("mark_resolved"), key=f"res_{n['id']}", use_container_width=True):
                         n["status"] = "Resuelta"
                         save_db(db)
                         st.rerun()
             with c2:
-                if st.button("Convertir en cita", key=f"to_appt_{n['id']}", use_container_width=True):
+                if st.button(t("to_appt"), key=f"to_appt_{n['id']}", use_container_width=True):
                     st.session_state["prefill_appt"] = {
                         "date": now_chile().date(),
                         "hour": 9,
@@ -623,23 +780,28 @@ def render_notes_tab(db: Dict[str, Any]) -> None:
                         "person_name": n.get("person_name", ""),
                         "company": n.get("company", ""),
                     }
-                    st.info("Cargada en el formulario de Nueva cita en la pestaña Agenda.")
+                    st.info("Cargada en el formulario de cita en la pestaña Agenda.")
             with c3:
-                if st.button("Borrar nota", key=f"del_n_{n['id']}", use_container_width=True):
+                if st.button(t("delete_note"), key=f"del_n_{n['id']}", use_container_width=True):
                     db["notes"] = [x for x in db["notes"] if x["id"] != n["id"]]
                     save_db(db)
                     st.rerun()
 
 
 def render_contacts_tab(db: Dict[str, Any]) -> None:
-    st.subheader("Libreta de direcciones automática (A–Z)")
-    st.caption("Se alimenta en paralelo al guardar citas o notas con persona o empresa.")
+    st.subheader(t("contacts_title"))
+    st.caption(t("contacts_caption"))
 
     top1, top2 = st.columns([2, 1])
     with top1:
-        query = st.text_input("Buscar por nombre, empresa, teléfono, email o dirección", "")
+        query = st.text_input(t("search_placeholder"), "")
     with top2:
-        order_by = st.radio("Ordenar A–Z por", options=["person", "company"], format_func=lambda x: "Persona" if x == "person" else "Empresa", horizontal=True)
+        order_by = st.radio(
+            t("sort_label"),
+            options=["person", "company"],
+            format_func=lambda x: t("sort_person") if x == "person" else t("sort_company"),
+            horizontal=True,
+        )
 
     ordered = sorted_contacts(db["contacts"], by=order_by)
     if query.strip():
@@ -700,19 +862,22 @@ def render_contacts_tab(db: Dict[str, Any]) -> None:
                         "website": c.get("website", ""),
                         "social": c.get("social", ""),
                     }
-                    st.success("Datos precargados en Nueva cita.")
+                    st.success("Datos precargados en cita.")
 
     st.divider()
     st.download_button(
-        "Respaldar base completa (JSON)",
-        data=st.session_state["agenda_db"] and __import__("json").dumps(db, ensure_ascii=False, indent=2),
+        t("backup_btn"),
+        data=__import__("json").dumps(db, ensure_ascii=False, indent=2),
         file_name=f"respaldo_agenda_{now_chile().strftime('%Y%m%d_%H%M')}.json",
         mime="application/json",
     )
 
 
 def main() -> None:
-    st.set_page_config(page_title="Agenda Operativa", layout="wide")
+    if "ui_lang" not in st.session_state:
+        st.session_state["ui_lang"] = "es"
+
+    st.set_page_config(page_title=t("page_title"), layout="wide")
     if "agenda_db" not in st.session_state:
         st.session_state["agenda_db"] = load_db()
 
@@ -721,9 +886,26 @@ def main() -> None:
     metrics = fetch_top_metrics()
 
     render_top_bar(curr, metrics)
+
+    # Selector de idioma simple como opción
+    lcol1, lcol2 = st.columns([6, 1.5])
+    with lcol2:
+        chosen_lang = st.selectbox(
+            t("lang_label"),
+            options=["es", "en"],
+            index=0 if st.session_state["ui_lang"] == "es" else 1,
+            format_func=lambda code: "Español" if code == "es" else "English",
+            label_visibility="collapsed",
+        )
+        if chosen_lang != st.session_state["ui_lang"]:
+            st.session_state["ui_lang"] = chosen_lang
+            st.rerun()
+
     alert_watcher_fragment()
 
-    tab_agenda, tab_notes, tab_contacts = st.tabs(["Agenda por hora", "Notas", "Libreta (A–Z)"])
+    tab_agenda, tab_notes, tab_contacts = st.tabs(
+        [t("tab_agenda"), t("tab_notes"), t("tab_contacts")]
+    )
     with tab_agenda:
         render_agenda_tab(db)
     with tab_notes:
