@@ -157,7 +157,6 @@ I18N: Dict[str, Dict[str, str]] = {
         "tab_notes": "Notas",
         "tab_contacts": "Libreta (A–Z)",
         "view_as_title": "Ver como",
-        "date_focus_lbl": "Fecha actual: {fecha}",
         "view_day": "Día",
         "view_week": "Semana",
         "view_month": "Mes",
@@ -191,7 +190,6 @@ I18N: Dict[str, Dict[str, str]] = {
         "tab_notes": "Notes",
         "tab_contacts": "Directory (A–Z)",
         "view_as_title": "View as",
-        "date_focus_lbl": "Current date: {fecha}",
         "view_day": "Day",
         "view_week": "Week",
         "view_month": "Month",
@@ -501,19 +499,18 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             padding-bottom: 2rem !important;
             max-width: 100% !important;
         }
-        /* Mantiene filas de botones horizontales en móvil */
+        /* Mantiene columnas de botones lado a lado en móvil (Streamlit moderno stColumn) */
         div[data-testid="stHorizontalBlock"] {
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: wrap !important;
             gap: 0.45rem !important;
             align-items: center !important;
-            width: 100% !important;
         }
-        div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
             flex: 0 0 auto !important;
             width: auto !important;
-            min-width: fit-content !important;
+            min-width: 0 !important;
         }
         div[data-testid="stHorizontalBlock"] button {
             width: auto !important;
@@ -526,8 +523,8 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             font-size: 13px;
             font-weight: 600;
             color: #94a3b8;
-            margin-top: 6px;
-            margin-bottom: 4px;
+            margin-top: 4px;
+            margin-bottom: 2px;
         }
         .top-metrics-box {
             background: #141820;
@@ -553,16 +550,6 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             gap: 6px 14px;
             color: #cbd5e1;
             font-size: 12.5px;
-        }
-        .active-date-banner {
-            background: #141923;
-            border: 1px solid #273247;
-            border-radius: 6px;
-            padding: 6px 10px;
-            margin-top: 6px;
-            margin-bottom: 8px;
-            font-size: 13px;
-            color: #e2e8f0;
         }
         .money-summary-box {
             background: #121721;
@@ -1108,36 +1095,27 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     total_notes_count = len(db["notes"])
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
-    # Título "Ver como" + los 3 botones uno al lado del otro
+    # Título "Ver como" + botones horizontales nativos (st.pills)
     st.markdown(f'<div class="view-as-label">{t("view_as_title")}</div>', unsafe_allow_html=True)
-    v1, v2, v3 = st.columns(3)
-    with v1:
-        if st.button(
-            t("view_day"),
-            key="btn_mode_day",
-            type="primary" if st.session_state["agenda_view_mode"] == "day" else "secondary",
-        ):
-            st.session_state["agenda_view_mode"] = "day"
-            st.rerun()
-    with v2:
-        if st.button(
-            t("view_week"),
-            key="btn_mode_week",
-            type="primary" if st.session_state["agenda_view_mode"] == "week" else "secondary",
-        ):
-            st.session_state["agenda_view_mode"] = "week"
-            st.rerun()
-    with v3:
-        if st.button(
-            t("view_month"),
-            key="btn_mode_month",
-            type="primary" if st.session_state["agenda_view_mode"] == "month" else "secondary",
-        ):
-            st.session_state["agenda_view_mode"] = "month"
-            st.rerun()
+    mode_map = {
+        "day": t("view_day"),
+        "week": t("view_week"),
+        "month": t("view_month"),
+    }
+    picked_mode = st.pills(
+        t("view_as_title"),
+        options=list(mode_map.keys()),
+        default=st.session_state["agenda_view_mode"],
+        format_func=lambda m: mode_map[m],
+        label_visibility="collapsed",
+        key="pills_view_mode",
+    )
+    if picked_mode and picked_mode != st.session_state["agenda_view_mode"]:
+        st.session_state["agenda_view_mode"] = picked_mode
+        st.rerun()
 
     # Fila ordenada con "+ Nueva cita" y "Hoy" uno al lado del otro
-    n_col, h_col = st.columns(2)
+    n_col, h_col = st.columns([1.4, 1.0])
     with n_col:
         if st.button(t("new_appt_btn"), key="btn_new_appt_inline", type="primary"):
             st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
@@ -1147,13 +1125,8 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             st.session_state["agenda_date"] = today_chile
             st.rerun()
 
-    # Fecha activa abajo junto al selector y notas
-    st.markdown(
-        f'<div class="active-date-banner">🗓️ <strong>{t("date_focus_lbl", fecha=formatted_day)}</strong></div>',
-        unsafe_allow_html=True,
-    )
-
-    g1, g2 = st.columns([1.25, 1.35])
+    # Selector de fecha y botón Notas directamente (sin banner duplicado arriba)
+    g1, g2 = st.columns([1.3, 1.2])
     with g1:
         picked_jump = st.date_input(
             "Ir a fecha",
@@ -1166,7 +1139,7 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             st.session_state["agenda_date"] = picked_jump
             st.rerun()
     with g2:
-        if st.button(t("review_notes_btn", n=notes_badge_num), use_container_width=True):
+        if st.button(t("review_notes_btn", n=notes_badge_num), key="btn_notes_drawer_inline"):
             st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
             st.rerun()
 
