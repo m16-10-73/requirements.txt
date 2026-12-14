@@ -1210,4 +1210,98 @@ def render_contacts_tab(db: Dict[str, Any]) -> None:
         for c in ordered:
             header = c.get("person_name") or c.get("company") or "Contacto"
             sub = c.get("company") if c.get("person_name") and c.get("company") else ""
-            with st.expander(f"{header}" + (f" — {sub}"
+            with st.expander(f"{header}" + (f" — {sub}" if sub else "")):
+                st.write(f"**Persona:** {c.get('person_name') or '—'}")
+                st.write(f"**Empresa:** {c.get('company') or '—'}")
+                st.write(f"**Teléfono:** {c.get('phone') or '—'}")
+                st.write(f"**Email:** {c.get('email') or '—'}")
+                st.write(f"**Dirección:** {c.get('address') or '—'}")
+                st.write(f"**Web:** {c.get('website') or '—'}")
+                st.write(f"**Redes sociales:** {c.get('social') or '—'}")
+
+                linked = [
+                    a
+                    for a in db["appointments"]
+                    if a.get("contact_id") == c["id"]
+                    or (
+                        c.get("person_name")
+                        and a.get("person_name", "").lower() == c["person_name"].lower()
+                    )
+                ]
+                if linked:
+                    st.markdown("**Historial de citas vinculadas:**")
+                    for item in sorted(linked, key=lambda x: (x.get("date", ""), x.get("time", "")), reverse=True):
+                        st.write(
+                            f"- {item.get('date')} {item.get('time')} · [{item.get('action_type')}] "
+                            f"{item.get('title')} ({item.get('status')})"
+                            + (f" — *{item['result_note']}*" if item.get("result_note") else "")
+                        )
+
+                if st.button("Agendar nueva cita con este contacto", key=f"ag_c_{c['id']}"):
+                    st.session_state["prefill_appt"] = {
+                        "date": now_chile().date(),
+                        "hour": 9,
+                        "time": "09:00",
+                        "contact_id": c["id"],
+                        "person_name": c.get("person_name", ""),
+                        "company": c.get("company", ""),
+                        "phone": c.get("phone", ""),
+                        "email": c.get("email", ""),
+                        "address": c.get("address", ""),
+                        "website": c.get("website", ""),
+                        "social": c.get("social", ""),
+                    }
+                    st.session_state["show_new_appt_form"] = True
+                    st.success("Datos precargados en cita.")
+
+    st.divider()
+    st.download_button(
+        t("backup_btn"),
+        data=__import__("json").dumps(db, ensure_ascii=False, indent=2),
+        file_name=f"respaldo_agenda_{now_chile().strftime('%Y%m%d_%H%M')}.json",
+        mime="application/json",
+    )
+
+
+def main() -> None:
+    if "ui_lang" not in st.session_state:
+        st.session_state["ui_lang"] = "es"
+
+    st.set_page_config(page_title=t("page_title"), layout="wide")
+    if "agenda_db" not in st.session_state:
+        st.session_state["agenda_db"] = load_db()
+
+    db = st.session_state["agenda_db"]
+    curr = now_chile()
+    metrics = fetch_top_metrics()
+
+    render_top_bar(curr, metrics)
+
+    lcol1, lcol2 = st.columns([6, 1.5])
+    with lcol2:
+        chosen_lang = st.selectbox(
+            "Language",
+            options=["es", "en"],
+            index=0 if st.session_state["ui_lang"] == "es" else 1,
+            format_func=lambda code: "Español" if code == "es" else "English",
+            label_visibility="collapsed",
+        )
+        if chosen_lang != st.session_state["ui_lang"]:
+            st.session_state["ui_lang"] = chosen_lang
+            st.rerun()
+
+    alert_watcher_fragment()
+
+    tab_agenda, tab_notes, tab_contacts = st.tabs(
+        [t("tab_agenda"), t("tab_notes"), t("tab_contacts")]
+    )
+    with tab_agenda:
+        render_agenda_tab(db)
+    with tab_notes:
+        render_notes_tab(db)
+    with tab_contacts:
+        render_contacts_tab(db)
+
+
+if __name__ == "__main__":
+    main()
