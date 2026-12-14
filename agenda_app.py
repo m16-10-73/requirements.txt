@@ -19,6 +19,7 @@ TZ_CHILE = ZoneInfo("America/Santiago")
 ACTION_TYPES = ["Reunión", "Llamar", "Enviar email", "Responder solicitud", "Trámite", "Otro"]
 STATUS_TYPES = ["Pendiente", "Realizada", "Reprogramada", "Cancelada"]
 ALERT_PRESETS = [30, 15, 10, 5, 60, 0]
+MONEY_TYPES = ["Ninguno", "Gasto", "Ingreso"]
 
 DAYS_ES = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -59,6 +60,96 @@ def get_holiday_name(d: date, lang: str = "es") -> Optional[str]:
     return None
 
 
+def fmt_clp(amount: int) -> str:
+    return f"${int(amount):,}".replace(",", ".")
+
+
+def summarize_money(appts: List[Dict[str, Any]]) -> Dict[str, int]:
+    income = 0
+    expense = 0
+    for a in appts:
+        if a.get("status") == "Cancelada":
+            continue
+        m_type = a.get("money_type", "Ninguno")
+        try:
+            amt = int(float(a.get("amount") or 0))
+        except Exception:
+            amt = 0
+        if amt <= 0:
+            continue
+        if m_type == "Ingreso":
+            income += amt
+        elif m_type == "Gasto":
+            expense += amt
+    return {"income": income, "expense": expense, "balance": income - expense}
+
+
+def _escape_ics_text(text: str) -> str:
+    return (
+        (text or "")
+        .replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\r\n", "\\n")
+        .replace("\n", "\\n")
+    )
+
+
+def build_ics_for_appointment(appt: Dict[str, Any]) -> str:
+    try:
+        start_dt = datetime.strptime(f"{appt['date']} {appt['time']}", "%Y-%m-%d %H:%M")
+    except Exception:
+        start_dt = now_chile().replace(tzinfo=None)
+    end_dt = start_dt + timedelta(hours=1)
+    dtstamp = now_chile().astimezone(ZoneInfo("UTC")).strftime("%Y%m%dT%H%M%SZ")
+
+    summary = _escape_ics_text(f"[{appt.get('action_type', 'Cita')}] {appt.get('title', 'Cita')}")
+    desc_parts = []
+    if appt.get("person_name"):
+        desc_parts.append(f"Persona: {appt['person_name']}")
+    if appt.get("company"):
+        desc_parts.append(f"Empresa: {appt['company']}")
+    if appt.get("phone"):
+        desc_parts.append(f"Telefono: {appt['phone']}")
+    if appt.get("result_note"):
+        desc_parts.append(f"Nota: {appt['result_note']}")
+    description = _escape_ics_text(" | ".join(desc_parts))
+    location = _escape_ics_text(appt.get("address", ""))
+
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Agenda Operativa//ES",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        f"UID:{appt.get('id', 'cita')}@agenda-operativa",
+        f"DTSTAMP:{dtstamp}",
+        f"DTSTART;TZID=America/Santiago:{start_dt.strftime('%Y%m%dT%H%M%S')}",
+        f"DTEND;TZID=America/Santiago:{end_dt.strftime('%Y%m%dT%H%M%S')}",
+        f"SUMMARY:{summary}",
+    ]
+    if description:
+        lines.append(f"DESCRIPTION:{description}")
+    if location:
+        lines.append(f"LOCATION:{location}")
+
+    alert_mins = int(appt.get("alert_minutes") or 0)
+    if alert_mins > 0:
+        lines.extend(
+            [
+                "BEGIN:VALARM",
+                "ACTION:DISPLAY",
+                f"DESCRIPTION:{summary}",
+                f"TRIGGER:-PT{alert_mins}M",
+                "END:VALARM",
+            ]
+        )
+
+    lines.extend(["END:VEVENT", "END:VCALENDAR"])
+    return "\r\n".join(lines) + "\r\n"
+
+
 I18N: Dict[str, Dict[str, str]] = {
     "es": {
         "page_title": "Agenda Operativa",
@@ -68,9 +159,11 @@ I18N: Dict[str, Dict[str, str]] = {
         "view_day_date": "Día · {fecha}",
         "view_week": "Semana",
         "view_month": "Mes",
+        "today_btn": "Hoy",
         "new_appt_btn": "+ Nueva cita",
         "review_notes_btn": "📝 Notas ({n})",
         "holiday_badge": "Festivo: {name}",
+        "export_ics": "📅 Exportar a calendario (.ics)",
         "save_appt": "Guardar cita",
         "saved_msg": "Cita guardada para el {fecha} a las {hora}.",
         "cam_on": "📷 Activar cámara",
@@ -98,9 +191,11 @@ I18N: Dict[str, Dict[str, str]] = {
         "view_day_date": "Day · {fecha}",
         "view_week": "Week",
         "view_month": "Month",
+        "today_btn": "Today",
         "new_appt_btn": "+ New appointment",
         "review_notes_btn": "📝 Notes ({n})",
         "holiday_badge": "Holiday: {name}",
+        "export_ics": "📅 Export to calendar (.ics)",
         "save_appt": "Save appointment",
         "saved_msg": "Appointment saved for {fecha} at {hora}.",
         "cam_on": "📷 Turn on camera",
@@ -349,6 +444,19 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             gap: 18px;
             color: #cbd5e1;
         }
+        .money-summary-box {
+            background: #121721;
+            border: 1px solid #253044;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-top: 4px;
+            margin-bottom: 8px;
+            font-size: 12.5px;
+            color: #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+        }
         .hour-slot-header {
             background: #161b24;
             border: 1px solid #262e3d;
@@ -433,6 +541,22 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
     </div>
     """
     st.markdown(html_bar, unsafe_allow_html=True)
+
+
+def render_money_summary(appts: List[Dict[str, Any]]) -> None:
+    s = summarize_money(appts)
+    if s["income"] == 0 and s["expense"] == 0:
+        return
+    st.markdown(
+        f"""
+        <div class="money-summary-box">
+            <span>💰 Ingresos: <strong style="color:#4ade80;">{fmt_clp(s['income'])}</strong></span>
+            <span>💸 Gastos: <strong style="color:#f87171;">{fmt_clp(s['expense'])}</strong></span>
+            <span>⚖️ Balance: <strong>{fmt_clp(s['balance'])}</strong></span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_appointment_form(
@@ -527,6 +651,23 @@ def render_appointment_form(
             key=f"{key_prefix}_title",
         )
 
+        m1, m2 = st.columns(2)
+        with m1:
+            money_type = st.selectbox(
+                "Movimiento dinero",
+                options=MONEY_TYPES,
+                index=0,
+                key=f"{key_prefix}_money_type",
+            )
+        with m2:
+            amount_val = st.number_input(
+                "Monto ($)",
+                min_value=0,
+                step=1000,
+                value=0,
+                key=f"{key_prefix}_amount",
+            )
+
         with st.expander("+ Datos de persona / empresa (alimenta libreta A–Z)"):
             d1, d2 = st.columns(2)
             with d1:
@@ -614,6 +755,7 @@ def render_appointment_form(
                     kind = "video" if uf.type and uf.type.startswith("video") else "archivo"
                     saved_attachments.append(save_attachment(uf.getvalue(), uf.name, kind))
 
+                clean_money_type = money_type if int(amount_val) > 0 else "Ninguno"
                 add_appointment(
                     db,
                     {
@@ -622,6 +764,8 @@ def render_appointment_form(
                         "title": title,
                         "action_type": action_type,
                         "alert_minutes": alert_mins,
+                        "money_type": clean_money_type,
+                        "amount": int(amount_val),
                         "person_name": person_name,
                         "company": company,
                         "phone": phone,
@@ -669,6 +813,17 @@ def render_day_appointments_list(
             first_line_title = (a.get("title") or "").splitlines()[0].strip()
             who_str = " · ".join(x for x in [a.get("person_name"), a.get("company")] if x)
             extras = [a.get("status", "Pendiente")]
+
+            m_type = a.get("money_type", "Ninguno")
+            try:
+                amt = int(float(a.get("amount") or 0))
+            except Exception:
+                amt = 0
+            if m_type == "Gasto" and amt > 0:
+                extras.append(f"💸 Gasto {fmt_clp(amt)}")
+            elif m_type == "Ingreso" and amt > 0:
+                extras.append(f"💰 Ingreso {fmt_clp(amt)}")
+
             if a.get("alert_minutes"):
                 extras.append(f"🔔 -{a['alert_minutes']}m")
             if a.get("attachments"):
@@ -685,6 +840,16 @@ def render_day_appointments_list(
             )
 
             with st.expander(f"#{idx} {a.get('time')} · {first_line_title}", expanded=False):
+                st.download_button(
+                    t("export_ics"),
+                    data=build_ics_for_appointment(a),
+                    file_name=f"cita_{a.get('date', 'fecha')}_{a.get('time', '0000').replace(':', '')}.ics",
+                    mime="text/calendar",
+                    key=f"ics_{scope_prefix}_{a['id']}",
+                    use_container_width=True,
+                )
+                if m_type in ("Gasto", "Ingreso") and amt > 0:
+                    st.write(f"**Movimiento:** {m_type} · {fmt_clp(amt)}")
                 if a.get("phone"):
                     st.write(f"**Teléfono:** {a['phone']}")
                 if a.get("address"):
@@ -799,8 +964,9 @@ def render_notes_list(
 
 
 def render_agenda_tab(db: Dict[str, Any]) -> None:
+    today_chile = now_chile().date()
     if "agenda_date" not in st.session_state:
-        st.session_state["agenda_date"] = now_chile().date()
+        st.session_state["agenda_date"] = today_chile
     if "agenda_view_mode" not in st.session_state:
         st.session_state["agenda_view_mode"] = "day"
     if "show_new_appt_form" not in st.session_state:
@@ -818,7 +984,7 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     total_notes_count = len(db["notes"])
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
-    v1, v2, v3, v4 = st.columns([1.4, 1, 1, 1.4])
+    v1, v2, v3, v4 = st.columns([1.4, 1, 1, 1.3])
     with v1:
         if st.button(
             t("view_day_date", fecha=formatted_day),
@@ -848,9 +1014,25 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
             st.rerun()
 
-    if st.button(t("review_notes_btn", n=notes_badge_num), use_container_width=True):
-        st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
-        st.rerun()
+    g1, g2, g3 = st.columns([1.2, 2.2, 2.6])
+    with g1:
+        if st.button(t("today_btn"), use_container_width=True):
+            st.session_state["agenda_date"] = today_chile
+            st.rerun()
+    with g2:
+        picked_jump = st.date_input(
+            "Ir a fecha",
+            value=curr_date,
+            key="jump_agenda_date",
+            label_visibility="collapsed",
+        )
+        if picked_jump != curr_date:
+            st.session_state["agenda_date"] = picked_jump
+            st.rerun()
+    with g3:
+        if st.button(t("review_notes_btn", n=notes_badge_num), use_container_width=True):
+            st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
+            st.rerun()
 
     if st.session_state["show_notes_drawer"]:
         with st.container(border=True):
@@ -875,6 +1057,8 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     lang = st.session_state.get("ui_lang", "es")
 
     if mode == "day":
+        day_appts = [a for a in db["appointments"] if a.get("date") == curr_date.isoformat()]
+        render_money_summary(day_appts)
         day_holiday = get_holiday_name(curr_date, lang=lang)
         if day_holiday:
             st.markdown(
@@ -886,18 +1070,24 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
 
     elif mode == "week":
         monday = curr_date - timedelta(days=curr_date.weekday())
-        for offset in range(7):
-            d_item = monday + timedelta(days=offset)
-            d_appts = [a for a in db["appointments"] if a.get("date") == d_item.isoformat()]
+        week_dates = [monday + timedelta(days=offset) for offset in range(7)]
+        week_iso = {d.isoformat() for d in week_dates}
+        week_appts = [a for a in db["appointments"] if a.get("date") in week_iso]
+        render_money_summary(week_appts)
+        for offset, d_item in enumerate(week_dates):
+            d_appts = [a for a in week_appts if a.get("date") == d_item.isoformat()]
             render_calendar_day_header(d_item, len(d_appts))
             if d_appts:
                 render_day_appointments_list(db, d_item, scope_prefix=f"wk_{offset}")
 
     elif mode == "month":
+        month_prefix = curr_date.strftime("%Y-%m")
+        month_appts = [a for a in db["appointments"] if (a.get("date") or "").startswith(month_prefix)]
+        render_money_summary(month_appts)
         _, num_days = calendar.monthrange(curr_date.year, curr_date.month)
         for day_num in range(1, num_days + 1):
             d_obj = date(curr_date.year, curr_date.month, day_num)
-            d_appts = [a for a in db["appointments"] if a.get("date") == d_obj.isoformat()]
+            d_appts = [a for a in month_appts if a.get("date") == d_obj.isoformat()]
             render_calendar_day_header(d_obj, len(d_appts))
             if d_appts:
                 render_day_appointments_list(db, d_obj, scope_prefix=f"mo_{day_num}")
