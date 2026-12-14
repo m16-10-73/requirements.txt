@@ -234,12 +234,22 @@ def now_chile() -> datetime:
     return datetime.now(TZ_CHILE)
 
 
+def _get_secret(key: str) -> str:
+    try:
+        val = st.secrets.get(key, "")
+        return str(val).strip() if val else ""
+    except Exception:
+        return ""
+
+
 @st.cache_data(ttl=600)
 def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str, str]:
     temp_str = "--°C"
     usd_str = "N/D"
     uf_str = "N/D"
     utm_str = "N/D"
+    copper_str = "N/D"
+    brent_str = "N/D"
 
     try:
         w_resp = requests.get(
@@ -270,7 +280,49 @@ def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str,
     except Exception:
         pass
 
-    return {"temp": temp_str, "usd": usd_str, "uf": uf_str, "utm": utm_str}
+    # Soporte opcional vía st.secrets si configuras claves de commodities
+    copper_key = _get_secret("COPPER_API_KEY")
+    if copper_key:
+        try:
+            c_resp = requests.get(
+                "https://api.metalpriceapi.com/v1/latest",
+                params={"api_key": copper_key, "base": "USD", "currencies": "XCU"},
+                timeout=5,
+            )
+            if c_resp.ok:
+                rates = c_resp.json().get("rates", {})
+                xcu_per_usd = rates.get("XCU")
+                if xcu_per_usd and float(xcu_per_usd) > 0:
+                    usd_per_oz = 1.0 / float(xcu_per_usd)
+                    usd_per_lb = usd_per_oz * 14.5833
+                    copper_str = f"US${usd_per_lb:,.2f}/lb".replace(".", ",")
+        except Exception:
+            pass
+
+    oil_key = _get_secret("OIL_API_KEY")
+    if oil_key:
+        try:
+            o_resp = requests.get(
+                "https://api.oilpriceapi.com/v1/prices/latest",
+                params={"by_code": "BRENT_CRUDE_USD"},
+                headers={"Authorization": f"Token {oil_key}"},
+                timeout=5,
+            )
+            if o_resp.ok:
+                price_val = o_resp.json().get("data", {}).get("price")
+                if price_val is not None:
+                    brent_str = f"US${float(price_val):,.1f}".replace(".", ",")
+        except Exception:
+            pass
+
+    return {
+        "temp": temp_str,
+        "usd": usd_str,
+        "uf": uf_str,
+        "utm": utm_str,
+        "copper": copper_str,
+        "brent": brent_str,
+    }
 
 
 def decode_qr_from_bytes(image_bytes: bytes) -> Optional[str]:
@@ -434,15 +486,18 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
         }
         .top-row-1 {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 4px;
+            gap: 8px 14px;
+            margin-bottom: 5px;
         }
         .top-row-2 {
             display: flex;
+            flex-wrap: wrap;
             justify-content: flex-start;
-            gap: 18px;
+            gap: 6px 14px;
             color: #cbd5e1;
+            font-size: 12.5px;
         }
         .money-summary-box {
             background: #121721;
@@ -530,13 +585,16 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
     html_bar = f"""
     <div class="top-metrics-box">
         <div class="top-row-1">
+            <span>📅 <strong>{curr.strftime('%d/%m/%Y')}</strong></span>
             <span>🕒 <strong>{curr.strftime('%H:%M')}</strong></span>
             <span>🌡️ <strong>{metrics['temp']}</strong></span>
-            <span>💵 USD <strong>{metrics['usd']}</strong></span>
         </div>
         <div class="top-row-2">
+            <span>💵 USD <strong>{metrics['usd']}</strong></span>
             <span>📈 UF <strong>{metrics['uf']}</strong></span>
             <span>📊 UTM <strong>{metrics['utm']}</strong></span>
+            <span>🥉 Cu <strong>{metrics['copper']}</strong></span>
+            <span>🛢️ Brent <strong>{metrics['brent']}</strong></span>
         </div>
     </div>
     """
@@ -1152,98 +1210,4 @@ def render_contacts_tab(db: Dict[str, Any]) -> None:
         for c in ordered:
             header = c.get("person_name") or c.get("company") or "Contacto"
             sub = c.get("company") if c.get("person_name") and c.get("company") else ""
-            with st.expander(f"{header}" + (f" — {sub}" if sub else "")):
-                st.write(f"**Persona:** {c.get('person_name') or '—'}")
-                st.write(f"**Empresa:** {c.get('company') or '—'}")
-                st.write(f"**Teléfono:** {c.get('phone') or '—'}")
-                st.write(f"**Email:** {c.get('email') or '—'}")
-                st.write(f"**Dirección:** {c.get('address') or '—'}")
-                st.write(f"**Web:** {c.get('website') or '—'}")
-                st.write(f"**Redes sociales:** {c.get('social') or '—'}")
-
-                linked = [
-                    a
-                    for a in db["appointments"]
-                    if a.get("contact_id") == c["id"]
-                    or (
-                        c.get("person_name")
-                        and a.get("person_name", "").lower() == c["person_name"].lower()
-                    )
-                ]
-                if linked:
-                    st.markdown("**Historial de citas vinculadas:**")
-                    for item in sorted(linked, key=lambda x: (x.get("date", ""), x.get("time", "")), reverse=True):
-                        st.write(
-                            f"- {item.get('date')} {item.get('time')} · [{item.get('action_type')}] "
-                            f"{item.get('title')} ({item.get('status')})"
-                            + (f" — *{item['result_note']}*" if item.get("result_note") else "")
-                        )
-
-                if st.button("Agendar nueva cita con este contacto", key=f"ag_c_{c['id']}"):
-                    st.session_state["prefill_appt"] = {
-                        "date": now_chile().date(),
-                        "hour": 9,
-                        "time": "09:00",
-                        "contact_id": c["id"],
-                        "person_name": c.get("person_name", ""),
-                        "company": c.get("company", ""),
-                        "phone": c.get("phone", ""),
-                        "email": c.get("email", ""),
-                        "address": c.get("address", ""),
-                        "website": c.get("website", ""),
-                        "social": c.get("social", ""),
-                    }
-                    st.session_state["show_new_appt_form"] = True
-                    st.success("Datos precargados en cita.")
-
-    st.divider()
-    st.download_button(
-        t("backup_btn"),
-        data=__import__("json").dumps(db, ensure_ascii=False, indent=2),
-        file_name=f"respaldo_agenda_{now_chile().strftime('%Y%m%d_%H%M')}.json",
-        mime="application/json",
-    )
-
-
-def main() -> None:
-    if "ui_lang" not in st.session_state:
-        st.session_state["ui_lang"] = "es"
-
-    st.set_page_config(page_title=t("page_title"), layout="wide")
-    if "agenda_db" not in st.session_state:
-        st.session_state["agenda_db"] = load_db()
-
-    db = st.session_state["agenda_db"]
-    curr = now_chile()
-    metrics = fetch_top_metrics()
-
-    render_top_bar(curr, metrics)
-
-    lcol1, lcol2 = st.columns([6, 1.5])
-    with lcol2:
-        chosen_lang = st.selectbox(
-            "Language",
-            options=["es", "en"],
-            index=0 if st.session_state["ui_lang"] == "es" else 1,
-            format_func=lambda code: "Español" if code == "es" else "English",
-            label_visibility="collapsed",
-        )
-        if chosen_lang != st.session_state["ui_lang"]:
-            st.session_state["ui_lang"] = chosen_lang
-            st.rerun()
-
-    alert_watcher_fragment()
-
-    tab_agenda, tab_notes, tab_contacts = st.tabs(
-        [t("tab_agenda"), t("tab_notes"), t("tab_contacts")]
-    )
-    with tab_agenda:
-        render_agenda_tab(db)
-    with tab_notes:
-        render_notes_tab(db)
-    with tab_contacts:
-        render_contacts_tab(db)
-
-
-if __name__ == "__main__":
-    main()
+            with st.expander(f"{header}" + (f" — {sub}"
