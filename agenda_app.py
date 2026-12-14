@@ -50,8 +50,8 @@ THEMES: Dict[str, Dict[str, str]] = {
         "holiday_accent": "#ffffff",
         "holiday_text": "#ffffff",
         "holiday_badge": "#ffffff",
-        "money_bg": "#111827",
-        "money_border": "#4b5563",
+        "money_bg": "#fffdf9",
+        "money_border": "#e6dfd3",
     },
     "female": {
         "top_bg": "#260b19",
@@ -77,8 +77,8 @@ THEMES: Dict[str, Dict[str, str]] = {
         "holiday_accent": "#ffffff",
         "holiday_text": "#ffffff",
         "holiday_badge": "#ffffff",
-        "money_bg": "#260b19",
-        "money_border": "#ec4899",
+        "money_bg": "#fffdf9",
+        "money_border": "#e6dfd3",
     },
 }
 
@@ -225,6 +225,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "view_month": "Mes",
         "new_appt_btn": "+ Nueva cita",
         "review_notes_btn": "📝 Notas ({n})",
+        "notes_pending_callout": "Notas por revisar",
+        "notes_empty_callout": "Ingresar nota",
         "holiday_badge": "Festivo: {name}",
         "export_ics": "📅 Exportar a calendario (.ics)",
         "save_appt": "Guardar cita",
@@ -262,6 +264,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "view_month": "Month",
         "new_appt_btn": "+ New appointment",
         "review_notes_btn": "📝 Notes ({n})",
+        "notes_pending_callout": "Notes to review",
+        "notes_empty_callout": "Enter note",
         "holiday_badge": "Holiday: {name}",
         "export_ics": "📅 Export to calendar (.ics)",
         "save_appt": "Save appointment",
@@ -368,7 +372,6 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
         "Accept": "application/json, text/plain, */*",
     }
 
-    # 1. Temperatura local
     try:
         w_resp = requests.get(
             "https://api.open-meteo.com/v1/forecast",
@@ -383,7 +386,6 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
     except Exception:
         pass
 
-    # 2. Indicadores Chile: mindicador.cl (fuente principal)
     try:
         m_resp = requests.get("https://mindicador.cl/api", headers=browser_headers, timeout=8)
         if m_resp.ok:
@@ -400,7 +402,6 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
     except Exception:
         pass
 
-    # 3. Respaldo Chile: findic.cl si falta USD, UF o UTM
     if "N/D" in (usd_str, uf_str, utm_str):
         try:
             f_resp = requests.get("https://findic.cl/api", headers=browser_headers, timeout=8)
@@ -421,7 +422,6 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
         except Exception:
             pass
 
-    # 4. Segundo respaldo para USD si aún falta
     if usd_str == "N/D":
         try:
             fx_resp = requests.get(
@@ -436,7 +436,6 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
         except Exception:
             pass
 
-    # 5. Cobre (USD/lb) sin API key vía Yahoo Finance (HG=F) + respaldo API key
     cu_price = _fetch_yahoo_quote("HG=F", browser_headers)
     if cu_price is not None:
         copper_str = f"US${cu_price:,.2f}/lb".replace(".", ",")
@@ -460,7 +459,6 @@ def _query_external_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dic
             except Exception:
                 pass
 
-    # 6. Petróleo Brent (USD/bbl) sin API key vía Yahoo Finance (BZ=F) + respaldo API key
     brent_price = _fetch_yahoo_quote("BZ=F", browser_headers)
     if brent_price is not None:
         brent_str = f"US${brent_price:,.1f}".replace(".", ",")
@@ -651,6 +649,10 @@ def inject_theme_css(th: Dict[str, str]) -> None:
     st.markdown(
         f"""
         <style>
+        .stApp {{
+            background-color: #faf7f2 !important;
+            color: #1f2937 !important;
+        }}
         .block-container {{
             padding-top: 3.2rem !important;
             padding-bottom: 2.2rem !important;
@@ -661,39 +663,78 @@ def inject_theme_css(th: Dict[str, str]) -> None:
         div[data-testid="stHorizontalBlock"] {{
             display: flex !important;
             flex-direction: row !important;
-            flex-wrap: wrap !important;
+            flex-wrap: nowrap !important;
             gap: 0.45rem !important;
             align-items: center !important;
+            overflow-x: auto !important;
         }}
         div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
-            flex: 0 0 auto !important;
+            flex: 1 1 0 !important;
             width: auto !important;
             min-width: 0 !important;
         }}
-        div[data-testid="stHorizontalBlock"] button {{
-            width: auto !important;
-            min-width: 0 !important;
-            padding: 0.34rem 0.72rem !important;
+        div[data-testid="stSelectbox"] > div > div {{
+            background-color: #fffdf9 !important;
+            border: 1px solid #dfd6c7 !important;
+            border-radius: 10px !important;
+            box-shadow: 0 1px 2px rgba(45, 32, 16, 0.04) !important;
+        }}
+        div[data-testid="stHorizontalBlock"] button,
+        .stButton > button,
+        .stDownloadButton > button {{
+            border-radius: 10px !important;
+            padding: 0.38rem 0.78rem !important;
             font-size: 0.86rem !important;
+            font-weight: 600 !important;
             white-space: nowrap !important;
+            transition: all 0.16s ease !important;
+            box-shadow: 0 1px 3px rgba(45, 32, 16, 0.08) !important;
+        }}
+        .stButton > button[kind="secondary"],
+        .stDownloadButton > button {{
+            background-color: #fffdf9 !important;
+            color: #292524 !important;
+            border: 1px solid #ded4c4 !important;
+        }}
+        .stButton > button[kind="secondary"]:hover,
+        .stDownloadButton > button:hover {{
+            background-color: #f4ede2 !important;
+            border-color: #c8b9a3 !important;
+            transform: translateY(-1px);
+        }}
+        .stButton > button[kind="primary"] {{
+            background-color: #b45309 !important;
+            color: #fffdf9 !important;
+            border: 1px solid #92400e !important;
+        }}
+        .stButton > button[kind="primary"]:hover {{
+            background-color: #92400e !important;
+            transform: translateY(-1px);
+        }}
+        div[data-testid="stVerticalBlockBorderWrapper"] {{
+            background-color: #fffdf9 !important;
+            border-color: #e6dfd3 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 1px 4px rgba(45, 32, 16, 0.04) !important;
         }}
         .view-as-label {{
             font-size: 12.5px;
             font-weight: 700;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
-            color: {th['top_sub']};
-            margin-top: 6px;
-            margin-bottom: 3px;
+            color: #57534e;
+            margin-top: 8px;
+            margin-bottom: 4px;
         }}
         .top-metrics-box {{
             background: {th['top_bg']};
             color: {th['top_text']};
-            padding: 10px 14px;
-            border-radius: 9px;
+            padding: 11px 14px;
+            border-radius: 11px;
             font-family: monospace;
             font-size: 13.5px;
             border: 1px solid {th['top_border']};
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
             margin-top: 0.5rem;
             margin-bottom: 10px;
         }}
@@ -702,7 +743,9 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             flex-wrap: wrap;
             justify-content: space-between;
             gap: 8px 14px;
-            margin-bottom: 5px;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.22);
         }}
         .top-row-2 {{
             display: flex;
@@ -712,15 +755,45 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             color: {th['top_sub']};
             font-size: 12.5px;
         }}
+        .notes-callout-row {{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }}
+        .notes-badge-pending {{
+            display: inline-flex;
+            align-items: center;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }}
+        .notes-badge-empty {{
+            display: inline-flex;
+            align-items: center;
+            background: #f3efe8;
+            color: #57534e;
+            border: 1px solid #dfd6c7;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }}
         .money-summary-box {{
             background: {th['money_bg']};
             border: 1px solid {th['money_border']};
-            border-radius: 7px;
-            padding: 7px 11px;
+            border-radius: 9px;
+            padding: 8px 12px;
             margin-top: 6px;
             margin-bottom: 8px;
             font-size: 12.5px;
-            color: {th['top_text']};
+            color: #1f2937;
             display: flex;
             flex-wrap: wrap;
             gap: 8px 14px;
@@ -729,7 +802,7 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             background: {th['day_bg']};
             border: 1px solid {th['day_border']};
             border-left: 4px solid {th['day_accent']};
-            border-radius: 7px;
+            border-radius: 8px;
             padding: 7px 11px;
             margin-top: 9px;
             margin-bottom: 5px;
@@ -765,7 +838,7 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             background: {th['hour_bg']};
             border: 1px solid {th['hour_border']};
             border-left: 4px solid {th['hour_accent']};
-            border-radius: 7px;
+            border-radius: 8px;
             padding: 6px 11px;
             margin-top: 7px;
             margin-bottom: 5px;
@@ -794,7 +867,7 @@ def inject_theme_css(th: Dict[str, str]) -> None:
             background: #ecfdf5;
             border: 1.5px solid #10b981;
             border-left: 5px solid #059669;
-            border-radius: 8px;
+            border-radius: 10px;
             padding: 10px 12px;
             margin-bottom: 8px;
             color: #064e3b;
@@ -853,8 +926,8 @@ def render_money_summary(appts: List[Dict[str, Any]]) -> None:
     st.markdown(
         f"""
         <div class="money-summary-box">
-            <span>💰 Ingresos: <strong style="color:#4ade80;">{fmt_clp(s['income'])}</strong></span>
-            <span>💸 Gastos: <strong style="color:#f87171;">{fmt_clp(s['expense'])}</strong></span>
+            <span>💰 Ingresos: <strong style="color:#15803d;">{fmt_clp(s['income'])}</strong></span>
+            <span>💸 Gastos: <strong style="color:#b91c1c;">{fmt_clp(s['expense'])}</strong></span>
             <span>⚖️ Balance: <strong>{fmt_clp(s['balance'])}</strong></span>
         </div>
         """,
@@ -1326,7 +1399,7 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
     st.markdown(f'<div class="view-as-label">{t("view_as_title")}</div>', unsafe_allow_html=True)
-    b1, b2, b3, b4, b5 = st.columns([1, 1, 1, 1.3, 1.2])
+    b1, b2, b3, b4 = st.columns([1, 1, 1, 1.4])
     with b1:
         if st.button(
             t("view_day"),
@@ -1355,10 +1428,23 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         if st.button(t("new_appt_btn"), key="btn_new_appt_inline", type="primary"):
             st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
             st.rerun()
-    with b5:
+
+    notes_btn_col, notes_tag_col = st.columns([1.2, 2.2])
+    with notes_btn_col:
         if st.button(t("review_notes_btn", n=notes_badge_num), key="btn_notes_drawer_inline"):
             st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
             st.rerun()
+    with notes_tag_col:
+        if open_notes_count > 0:
+            st.markdown(
+                f'<span class="notes-badge-pending">🔔 {t("notes_pending_callout")}</span>',
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                f'<span class="notes-badge-empty">✏️ {t("notes_empty_callout")}</span>',
+                unsafe_allow_html=True,
+            )
 
     picked_jump = st.date_input(
         "Ir a fecha",
@@ -1575,7 +1661,7 @@ def main() -> None:
     inject_theme_css(get_theme())
     render_top_bar(curr, metrics)
 
-    p_col1, p_col2 = st.columns([1.3, 1.1])
+    p_col1, p_col2 = st.columns([1.15, 1])
     with p_col1:
         chosen_fmt = st.selectbox(
             t("format_label"),
