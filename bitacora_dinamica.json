@@ -1,14 +1,8 @@
 {
-    "capital_inicial": 106428.97,
-    "ganancia_cerrada": -1038.6097175775142,
-    "posiciones": [
-        {
-            "ticker": "GOOGL",
-            "precio_entrada": 268.85,
-            "acciones": 131.9558
-        }
-    ],
-    "peak_flotante": 0.5506326660492102,
+    "capital_inicial": 105523.29,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[14:35:26] 🛡️ STOP LOSS: Cierre en GOOGL a -2.15% ($-808.47 USD).",
         "[15:00:38] 🛡️ STOP LOSS: Cierre en AAPL a -0.76% ($-286.82 USD).",
@@ -160,6 +154,10 @@
         {
             "Fecha": "13/12/2026",
             "Capital": 106428.97
+        },
+        {
+            "Fecha": "14/12/2026",
+            "Capital": 105523.29
         }
     ]
 }
