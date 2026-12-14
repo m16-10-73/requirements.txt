@@ -19,8 +19,8 @@ ACTION_TYPES = ["Reunión", "Llamar", "Enviar email", "Responder solicitud", "Tr
 STATUS_TYPES = ["Pendiente", "Realizada", "Reprogramada", "Cancelada"]
 ALERT_PRESETS = [30, 15, 10, 5, 60, 0]
 
-DAYS_ES = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
-DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+DAYS_ES = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
+DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 I18N: Dict[str, Dict[str, str]] = {
     "es": {
@@ -28,7 +28,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "tab_agenda": "Agenda",
         "tab_notes": "Notas",
         "tab_contacts": "Libreta (A–Z)",
-        "view_day": "Día",
+        "view_day_date": "Día · {fecha}",
         "view_week": "Semana",
         "view_month": "Mes",
         "new_appt_btn": "+ Nueva cita",
@@ -57,7 +57,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "tab_agenda": "Agenda",
         "tab_notes": "Notes",
         "tab_contacts": "Directory (A–Z)",
-        "view_day": "Day",
+        "view_day_date": "Day · {fecha}",
         "view_week": "Week",
         "view_month": "Month",
         "new_appt_btn": "+ New appointment",
@@ -324,7 +324,7 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             background: #1b2230;
             border-left: 4px solid #3b82f6;
             border-radius: 5px;
-            padding: 6px 10px;
+            padding: 7px 10px;
             margin-bottom: 4px;
             font-size: 14px;
             color: #f8fafc;
@@ -333,13 +333,16 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
         .appt-line-title {
             font-weight: 600;
             display: block;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            white-space: normal;
+            word-break: break-word;
         }
         .appt-line-sub {
             font-size: 12px;
             color: #93c5fd;
+            display: block;
+            margin-top: 2px;
+            white-space: normal;
+            word-break: break-word;
         }
         </style>
         """,
@@ -608,7 +611,7 @@ def render_day_appointments_list(db: Dict[str, Any], target_date: date) -> None:
                 unsafe_allow_html=True,
             )
 
-            with st.expander(f"#{idx} {a.get('time')} · {first_line_title[:26]}", expanded=False):
+            with st.expander(f"#{idx} {a.get('time')} · {first_line_title}", expanded=False):
                 if a.get("phone"):
                     st.write(f"**Teléfono:** {a['phone']}")
                 if a.get("address"):
@@ -701,15 +704,17 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     if st.session_state.get("last_saved_msg"):
         st.success(st.session_state.pop("last_saved_msg"))
 
+    curr_date = st.session_state["agenda_date"]
+    formatted_day = format_date_localized(curr_date)
+
     open_notes_count = sum(1 for n in db["notes"] if n.get("status") != "Resuelta")
     total_notes_count = len(db["notes"])
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
-    # Fila de botones de vista: Día | Semana | Mes + Nueva cita
-    v1, v2, v3, v4 = st.columns([1, 1, 1, 1.5])
+    v1, v2, v3, v4 = st.columns([1.4, 1, 1, 1.4])
     with v1:
         if st.button(
-            t("view_day"),
+            t("view_day_date", fecha=formatted_day),
             use_container_width=True,
             type="primary" if st.session_state["agenda_view_mode"] == "day" else "secondary",
         ):
@@ -736,7 +741,6 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
             st.rerun()
 
-    # Botón visible para revisar notas guardadas sin tener que buscar en otra pestaña
     if st.button(t("review_notes_btn", n=notes_badge_num), use_container_width=True):
         st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
         st.rerun()
@@ -749,7 +753,6 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
             else:
                 render_notes_list(db, show_resolved_default=True)
 
-    curr_date = st.session_state["agenda_date"]
     prefill = st.session_state.get("prefill_appt")
 
     if st.session_state["show_new_appt_form"] or bool(prefill):
