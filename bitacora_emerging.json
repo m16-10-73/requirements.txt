@@ -1,14 +1,8 @@
 {
-    "capital_inicial": 122677.07,
-    "ganancia_cerrada": -2091.116581590207,
-    "posiciones": [
-        {
-            "ticker": "SHOP",
-            "precio_entrada": 161.28,
-            "acciones": 152.1293
-        }
-    ],
-    "peak_flotante": 1.8156463980609612,
+    "capital_inicial": 121027.13,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en COIN a -4.39% ($-1066.38 USD).",
@@ -54,7 +48,7 @@
         "[17:21:26] 🛡️ SL (-1.00%): AMD a -1.03% ($-253.36 USD).",
         "[20:23:49] 🛡️ SL (-1.00%): RBLX a -1.63% ($-401.04 USD)."
     ],
-    "ultimo_cierre_automatico": "13/12/2026",
+    "ultimo_cierre_automatico": "14/12/2026",
     "historial_rendimiento": [
         {
             "Fecha": "28/10/2026",
@@ -175,6 +169,10 @@
         {
             "Fecha": "13/12/2026",
             "Capital": 122677.07
+        },
+        {
+            "Fecha": "14/12/2026",
+            "Capital": 121027.13
         }
     ]
 }
