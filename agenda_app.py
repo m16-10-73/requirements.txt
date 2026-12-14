@@ -156,10 +156,12 @@ I18N: Dict[str, Dict[str, str]] = {
         "tab_agenda": "Agenda",
         "tab_notes": "Notas",
         "tab_contacts": "Libreta (A–Z)",
+        "current_date_lbl": "Fecha actual: {fecha}",
         "view_day_date": "Día · {fecha}",
         "view_week": "Semana",
         "view_month": "Mes",
         "today_btn": "Hoy",
+        "refresh_btn": "🔄 Datos",
         "new_appt_btn": "+ Nueva cita",
         "review_notes_btn": "📝 Notas ({n})",
         "holiday_badge": "Festivo: {name}",
@@ -188,10 +190,12 @@ I18N: Dict[str, Dict[str, str]] = {
         "tab_agenda": "Agenda",
         "tab_notes": "Notes",
         "tab_contacts": "Directory (A–Z)",
+        "current_date_lbl": "Current date: {fecha}",
         "view_day_date": "Day · {fecha}",
         "view_week": "Week",
         "view_month": "Month",
         "today_btn": "Today",
+        "refresh_btn": "🔄 Refresh",
         "new_appt_btn": "+ New appointment",
         "review_notes_btn": "📝 Notes ({n})",
         "holiday_badge": "Holiday: {name}",
@@ -242,6 +246,11 @@ def _get_secret(key: str) -> str:
         return ""
 
 
+def _format_clp_decimal(val: float, decimals: int = 1) -> str:
+    fmt = f"${val:,.{decimals}f}"
+    return fmt.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
 @st.cache_data(ttl=600)
 def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str, str]:
     temp_str = "--°C"
@@ -251,11 +260,14 @@ def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str,
     copper_str = "N/D"
     brent_str = "N/D"
 
+    headers = {"User-Agent": "Mozilla/5.0 AgendaOperativa/1.0"}
+
     try:
         w_resp = requests.get(
             "https://api.open-meteo.com/v1/forecast",
             params={"latitude": lat, "longitude": lon, "current": "temperature_2m"},
-            timeout=5,
+            headers=headers,
+            timeout=8,
         )
         if w_resp.ok:
             temp = w_resp.json().get("current", {}).get("temperature_2m")
@@ -265,29 +277,43 @@ def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str,
         pass
 
     try:
-        m_resp = requests.get("https://mindicador.cl/api", timeout=5)
+        m_resp = requests.get("https://mindicador.cl/api", headers=headers, timeout=8)
         if m_resp.ok:
             m_data = m_resp.json()
             dolar = m_data.get("dolar", {}).get("valor")
             uf = m_data.get("uf", {}).get("valor")
             utm = m_data.get("utm", {}).get("valor")
             if dolar is not None:
-                usd_str = f"${float(dolar):,.1f}".replace(",", "X").replace(".", ",").replace("X", ".")
+                usd_str = _format_clp_decimal(float(dolar), 1)
             if uf is not None:
-                uf_str = f"${float(uf):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+                uf_str = _format_clp_decimal(float(uf), 2)
             if utm is not None:
                 utm_str = f"${float(utm):,.0f}".replace(",", ".")
     except Exception:
         pass
 
-    # Soporte opcional vía st.secrets si configuras claves de commodities
+    if usd_str == "N/D":
+        try:
+            fx_resp = requests.get(
+                "https://open.er-api.com/v6/latest/USD",
+                headers=headers,
+                timeout=8,
+            )
+            if fx_resp.ok:
+                clp_rate = fx_resp.json().get("rates", {}).get("CLP")
+                if clp_rate is not None:
+                    usd_str = _format_clp_decimal(float(clp_rate), 1)
+        except Exception:
+            pass
+
     copper_key = _get_secret("COPPER_API_KEY")
     if copper_key:
         try:
             c_resp = requests.get(
                 "https://api.metalpriceapi.com/v1/latest",
                 params={"api_key": copper_key, "base": "USD", "currencies": "XCU"},
-                timeout=5,
+                headers=headers,
+                timeout=8,
             )
             if c_resp.ok:
                 rates = c_resp.json().get("rates", {})
@@ -305,8 +331,8 @@ def fetch_top_metrics(lat: float = -29.9533, lon: float = -71.3436) -> Dict[str,
             o_resp = requests.get(
                 "https://api.oilpriceapi.com/v1/prices/latest",
                 params={"by_code": "BRENT_CRUDE_USD"},
-                headers={"Authorization": f"Token {oil_key}"},
-                timeout=5,
+                headers={"Authorization": f"Token {oil_key}", **headers},
+                timeout=8,
             )
             if o_resp.ok:
                 price_val = o_resp.json().get("data", {}).get("price")
@@ -474,6 +500,23 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
             padding-top: 2.5rem !important;
             padding-bottom: 2rem !important;
         }
+        /* Mantiene filas horizontales compactas en pantallas móviles */
+        div[data-testid="stHorizontalBlock"] {
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 0.4rem !important;
+            align-items: center !important;
+        }
+        div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+            min-width: 0 !important;
+            flex: 1 1 0 !important;
+        }
+        div[data-testid="stHorizontalBlock"] button {
+            padding-left: 0.4rem !important;
+            padding-right: 0.4rem !important;
+            font-size: 0.85rem !important;
+            white-space: nowrap !important;
+        }
         .top-metrics-box {
             background: #141820;
             color: #f3f6fa;
@@ -582,10 +625,11 @@ def render_top_bar(curr: datetime, metrics: Dict[str, str]) -> None:
         """,
         unsafe_allow_html=True,
     )
+    fecha_actual_txt = t("current_date_lbl", fecha=curr.strftime("%d/%m/%Y"))
     html_bar = f"""
     <div class="top-metrics-box">
         <div class="top-row-1">
-            <span>📅 <strong>{curr.strftime('%d/%m/%Y')}</strong></span>
+            <span>📅 <strong>{fecha_actual_txt}</strong></span>
             <span>🕒 <strong>{curr.strftime('%H:%M')}</strong></span>
             <span>🌡️ <strong>{metrics['temp']}</strong></span>
         </div>
@@ -1042,7 +1086,8 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
     total_notes_count = len(db["notes"])
     notes_badge_num = open_notes_count if open_notes_count > 0 else total_notes_count
 
-    v1, v2, v3, v4 = st.columns([1.4, 1, 1, 1.3])
+    # Fila 1 en línea: Día, Semana y Mes uno al lado del otro
+    v1, v2, v3 = st.columns([1.4, 1, 1])
     with v1:
         if st.button(
             t("view_day_date", fecha=formatted_day),
@@ -1067,17 +1112,25 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         ):
             st.session_state["agenda_view_mode"] = "month"
             st.rerun()
-    with v4:
+
+    # Fila 2 en línea: Nueva cita al centro y Hoy al lado
+    sp_l, n_col, h_col, sp_r = st.columns([0.5, 1.5, 1.0, 0.5])
+    with sp_l:
+        st.write("")
+    with n_col:
         if st.button(t("new_appt_btn"), use_container_width=True, type="primary"):
             st.session_state["show_new_appt_form"] = not st.session_state["show_new_appt_form"]
             st.rerun()
-
-    g1, g2, g3 = st.columns([1.2, 2.2, 2.6])
-    with g1:
+    with h_col:
         if st.button(t("today_btn"), use_container_width=True):
             st.session_state["agenda_date"] = today_chile
             st.rerun()
-    with g2:
+    with sp_r:
+        st.write("")
+
+    # Selector de fecha y acceso a notas
+    g1, g2 = st.columns([1.2, 1.8])
+    with g1:
         picked_jump = st.date_input(
             "Ir a fecha",
             value=curr_date,
@@ -1087,7 +1140,7 @@ def render_agenda_tab(db: Dict[str, Any]) -> None:
         if picked_jump != curr_date:
             st.session_state["agenda_date"] = picked_jump
             st.rerun()
-    with g3:
+    with g2:
         if st.button(t("review_notes_btn", n=notes_badge_num), use_container_width=True):
             st.session_state["show_notes_drawer"] = not st.session_state["show_notes_drawer"]
             st.rerun()
@@ -1277,7 +1330,11 @@ def main() -> None:
 
     render_top_bar(curr, metrics)
 
-    lcol1, lcol2 = st.columns([6, 1.5])
+    lcol1, lcol2 = st.columns([5.2, 2.3])
+    with lcol1:
+        if st.button(t("refresh_btn"), key="btn_refresh_metrics"):
+            fetch_top_metrics.clear()
+            st.rerun()
     with lcol2:
         chosen_lang = st.selectbox(
             "Language",
