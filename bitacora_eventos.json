@@ -1,7 +1,23 @@
 {
     "capital_inicial": 113171.89,
     "ganancia_cerrada": 0.0,
-    "posiciones": [],
+    "posiciones": [
+        {
+            "ticker": "XLU",
+            "precio_entrada": 42.15,
+            "acciones": 894.9932
+        },
+        {
+            "ticker": "XLV",
+            "precio_entrada": 178.4,
+            "acciones": 211.4572
+        },
+        {
+            "ticker": "XLI",
+            "precio_entrada": 162.15,
+            "acciones": 232.6486
+        }
+    ],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:01:23] 📰 CORTE DE PÉRDIDA: Cierre en QQQ a -1.11% ($-437.68 USD).",
