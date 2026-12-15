@@ -1,14 +1,8 @@
 {
-    "capital_inicial": 113171.89,
-    "ganancia_cerrada": -945.3077404437281,
-    "posiciones": [
-        {
-            "ticker": "XLU",
-            "precio_entrada": 42.15,
-            "acciones": 894.9932
-        }
-    ],
-    "peak_flotante": 0.08303761822469596,
+    "capital_inicial": 112320.56,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:01:23] 📰 CORTE DE PÉRDIDA: Cierre en QQQ a -1.11% ($-437.68 USD).",
         "[14:35:20] 📰 CORTE DE PÉRDIDA: Cierre en XLE a -1.38% ($-541.09 USD).",
@@ -156,6 +150,10 @@
         {
             "Fecha": "14/12/2026",
             "Capital": 113171.89
+        },
+        {
+            "Fecha": "15/12/2026",
+            "Capital": 112320.56
         }
     ]
 }
