@@ -1,34 +1,8 @@
 {
-    "capital_inicial": 121027.13,
+    "capital_inicial": 124114.79,
     "ganancia_cerrada": 0.0,
-    "posiciones": [
-        {
-            "ticker": "TSLA",
-            "precio_entrada": 362.57,
-            "acciones": 66.7607
-        },
-        {
-            "ticker": "SHOP",
-            "precio_entrada": 164.23,
-            "acciones": 147.3874
-        },
-        {
-            "ticker": "RBLX",
-            "precio_entrada": 70.5,
-            "acciones": 343.3394
-        },
-        {
-            "ticker": "PLTR",
-            "precio_entrada": 175.89,
-            "acciones": 137.6168
-        },
-        {
-            "ticker": "AMD",
-            "precio_entrada": 408.5,
-            "acciones": 59.2544
-        }
-    ],
-    "peak_flotante": 2.5523881126064434,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en COIN a -4.39% ($-1066.38 USD).",
@@ -199,6 +173,10 @@
         {
             "Fecha": "14/12/2026",
             "Capital": 121027.13
+        },
+        {
+            "Fecha": "15/12/2026",
+            "Capital": 124114.79
         }
     ]
 }
