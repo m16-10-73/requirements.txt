@@ -1,24 +1,8 @@
 {
-    "capital_inicial": 124114.79,
-    "ganancia_cerrada": -1021.4282788140865,
-    "posiciones": [
-        {
-            "ticker": "NVDA",
-            "precio_entrada": 119.22,
-            "acciones": 208.2114
-        },
-        {
-            "ticker": "AMD",
-            "precio_entrada": 415.79,
-            "acciones": 59.7007
-        },
-        {
-            "ticker": "PLTR",
-            "precio_entrada": 177.96,
-            "acciones": 139.4862
-        }
-    ],
-    "peak_flotante": 2.1062034434920394,
+    "capital_inicial": 125659.41,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en COIN a -4.39% ($-1066.38 USD).",
@@ -195,6 +179,10 @@
         {
             "Fecha": "15/12/2026",
             "Capital": 124114.79
+        },
+        {
+            "Fecha": "16/12/2026",
+            "Capital": 125659.41
         }
     ]
 }
