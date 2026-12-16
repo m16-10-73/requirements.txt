@@ -1,31 +1,11 @@
 {
     "capital_inicial": 99677.64,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -1008.8615966335451,
     "posiciones": [
-        {
-            "ticker": "JNJ",
-            "precio_entrada": 255.67,
-            "acciones": 77.9737
-        },
         {
             "ticker": "PG",
             "precio_entrada": 171.84,
             "acciones": 116.0122
-        },
-        {
-            "ticker": "KO",
-            "precio_entrada": 93.33,
-            "acciones": 213.6026
-        },
-        {
-            "ticker": "PEP",
-            "precio_entrada": 137.36,
-            "acciones": 145.1334
-        },
-        {
-            "ticker": "MRK",
-            "precio_entrada": 135.94,
-            "acciones": 146.6495
         }
     ],
     "peak_flotante": 0.02094548075410197,
@@ -68,7 +48,11 @@
         "[16:57:47] 🛡️ SL (-0.75%): PEP a -0.84% ($-169.52 USD).",
         "[16:57:47] 🛡️ SL (-0.75%): MCD a -1.03% ($-207.75 USD).",
         "[16:57:47] 🛡️ SL (-0.75%): VZ a -1.43% ($-287.96 USD).",
-        "[16:57:47] 🛡️ SL (-0.75%): AMGN a -1.67% ($-336.30 USD)."
+        "[16:57:47] 🛡️ SL (-0.75%): AMGN a -1.67% ($-336.30 USD).",
+        "[14:55:26] 🛡️ SL (-0.75%): JNJ a -0.97% ($-193.76 USD).",
+        "[14:55:26] 🛡️ SL (-0.75%): KO a -1.54% ($-307.59 USD).",
+        "[14:55:26] 🛡️ SL (-0.75%): PEP a -1.64% ($-327.28 USD).",
+        "[14:55:26] 🛡️ SL (-0.75%): MRK a -0.90% ($-180.23 USD)."
     ],
     "ultimo_cierre_automatico": "15/12/2026",
     "historial_rendimiento": [
