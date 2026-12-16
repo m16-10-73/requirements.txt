@@ -1,6 +1,6 @@
 {
-    "capital_inicial": 104695.8,
-    "ganancia_cerrada": -724.5461947952856,
+    "capital_inicial": 103971.25,
+    "ganancia_cerrada": 0.0,
     "posiciones": [],
     "peak_flotante": 0.0,
     "historial_alertas": [
@@ -39,7 +39,7 @@
         "[14:55:24] 🛡️ SL (-0.50%): MSFT a -0.68% ($-237.60 USD).",
         "[14:55:24] 🛡️ SL (-0.50%): GOOGL a -0.56% ($-194.07 USD)."
     ],
-    "ultimo_cierre_automatico": "15/12/2026",
+    "ultimo_cierre_automatico": "16/12/2026",
     "historial_rendimiento": [
         {
             "Fecha": "28/10/2026",
@@ -168,6 +168,10 @@
         {
             "Fecha": "15/12/2026",
             "Capital": 104695.8
+        },
+        {
+            "Fecha": "16/12/2026",
+            "Capital": 103971.25
         }
     ]
 }
