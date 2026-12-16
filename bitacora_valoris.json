@@ -1,7 +1,33 @@
 {
     "capital_inicial": 99677.64,
     "ganancia_cerrada": 0.0,
-    "posiciones": [],
+    "posiciones": [
+        {
+            "ticker": "JNJ",
+            "precio_entrada": 255.67,
+            "acciones": 77.9737
+        },
+        {
+            "ticker": "PG",
+            "precio_entrada": 171.84,
+            "acciones": 116.0122
+        },
+        {
+            "ticker": "KO",
+            "precio_entrada": 93.33,
+            "acciones": 213.6026
+        },
+        {
+            "ticker": "PEP",
+            "precio_entrada": 137.36,
+            "acciones": 145.1334
+        },
+        {
+            "ticker": "MRK",
+            "precio_entrada": 135.94,
+            "acciones": 146.6495
+        }
+    ],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
