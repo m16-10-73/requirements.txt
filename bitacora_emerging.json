@@ -1,6 +1,6 @@
 {
     "capital_inicial": 124114.79,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -1021.4282788140865,
     "posiciones": [
         {
             "ticker": "NVDA",
@@ -13,19 +13,9 @@
             "acciones": 59.7007
         },
         {
-            "ticker": "TSLA",
-            "precio_entrada": 366.18,
-            "acciones": 67.789
-        },
-        {
             "ticker": "PLTR",
             "precio_entrada": 177.96,
             "acciones": 139.4862
-        },
-        {
-            "ticker": "COIN",
-            "precio_entrada": 90.3,
-            "acciones": 274.8943
         }
     ],
     "peak_flotante": 0.0,
@@ -72,7 +62,9 @@
         "[17:20:25] 🛡️ SL (-1.00%): NVDA a -1.69% ($-414.60 USD).",
         "[17:20:25] 🛡️ SL (-1.00%): U a -4.17% ($-1022.12 USD).",
         "[17:21:26] 🛡️ SL (-1.00%): AMD a -1.03% ($-253.36 USD).",
-        "[20:23:49] 🛡️ SL (-1.00%): RBLX a -1.63% ($-401.04 USD)."
+        "[20:23:49] 🛡️ SL (-1.00%): RBLX a -1.63% ($-401.04 USD).",
+        "[14:55:29] 🛡️ SL (-1.00%): TSLA a -1.05% ($-259.97 USD).",
+        "[14:55:29] 🛡️ SL (-1.00%): COIN a -3.07% ($-761.46 USD)."
     ],
     "ultimo_cierre_automatico": "15/12/2026",
     "historial_rendimiento": [
