@@ -1,7 +1,23 @@
 {
     "capital_inicial": 113335.39,
     "ganancia_cerrada": 0.0,
-    "posiciones": [],
+    "posiciones": [
+        {
+            "ticker": "QQQ",
+            "precio_entrada": 638.94,
+            "acciones": 59.1268
+        },
+        {
+            "ticker": "SPY",
+            "precio_entrada": 696.15,
+            "acciones": 54.2677
+        },
+        {
+            "ticker": "IWM",
+            "precio_entrada": 258.54,
+            "acciones": 146.1223
+        }
+    ],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:01:23] 📰 CORTE DE PÉRDIDA: Cierre en QQQ a -1.11% ($-437.68 USD).",
