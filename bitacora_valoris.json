@@ -1,21 +1,11 @@
 {
     "capital_inicial": 98926.91,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -380.83870817626814,
     "posiciones": [
         {
             "ticker": "CSCO",
             "precio_entrada": 120.15,
             "acciones": 164.6723
-        },
-        {
-            "ticker": "ABBV",
-            "precio_entrada": 284.5,
-            "acciones": 69.5444
-        },
-        {
-            "ticker": "IBM",
-            "precio_entrada": 267.77,
-            "acciones": 73.8895
         },
         {
             "ticker": "CVX",
@@ -72,7 +62,9 @@
         "[14:55:26] 🛡️ SL (-0.75%): JNJ a -0.97% ($-193.76 USD).",
         "[14:55:26] 🛡️ SL (-0.75%): KO a -1.54% ($-307.59 USD).",
         "[14:55:26] 🛡️ SL (-0.75%): PEP a -1.64% ($-327.28 USD).",
-        "[14:55:26] 🛡️ SL (-0.75%): MRK a -0.90% ($-180.23 USD)."
+        "[14:55:26] 🛡️ SL (-0.75%): MRK a -0.90% ($-180.23 USD).",
+        "[14:47:45] 🛡️ SL (-0.75%): ABBV a -1.17% ($-231.58 USD).",
+        "[14:47:46] 🛡️ SL (-0.75%): IBM a -0.75% ($-149.26 USD)."
     ],
     "ultimo_cierre_automatico": "16/12/2026",
     "historial_rendimiento": [
