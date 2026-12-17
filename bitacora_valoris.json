@@ -4,28 +4,28 @@
     "posiciones": [
         {
             "ticker": "CSCO",
-            "precio_entrada": 122.45,
-            "acciones": 162.1231
-        },
-        {
-            "ticker": "XOM",
-            "precio_entrada": 149.6,
-            "acciones": 132.6959
+            "precio_entrada": 122.5,
+            "acciones": 162.0569
         },
         {
             "ticker": "MRK",
-            "precio_entrada": 136.75,
-            "acciones": 145.1698
+            "precio_entrada": 136.79,
+            "acciones": 145.1274
+        },
+        {
+            "ticker": "XOM",
+            "precio_entrada": 149.54,
+            "acciones": 132.7536
         },
         {
             "ticker": "CVX",
-            "precio_entrada": 195.8,
-            "acciones": 101.389
+            "precio_entrada": 195.74,
+            "acciones": 101.4201
         },
         {
             "ticker": "UNH",
-            "precio_entrada": 340.79,
-            "acciones": 58.2532
+            "precio_entrada": 341.22,
+            "acciones": 58.1794
         }
     ],
     "peak_flotante": 0.0,
