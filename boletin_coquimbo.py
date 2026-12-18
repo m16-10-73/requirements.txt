@@ -99,6 +99,14 @@ CUSTOM_CSS = """
         text-transform: uppercase;
         letter-spacing: 0.03em;
     }
+    .emp-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-top: 3px solid #C59B27;
+        border-radius: 6px;
+        padding: 0.85rem 1rem;
+        margin-bottom: 0.65rem;
+    }
     .propuesta-card {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
@@ -434,8 +442,23 @@ CATEGORIAS_NOTICIAS = [
     "Empleo y Empresas",
 ]
 
-# Plantilla editorial semanal: puedes registrar/editar las noticias de cada semana
+RUBROS_EMPRESAS = [
+    "Minería",
+    "Agroindustria y Exportación",
+    "Energía y Agua",
+    "Logística y Puertos",
+    "Comercio y Retail",
+    "Construcción e Ingeniería",
+    "Turismo y Servicios",
+]
+
+# ==============================================================================
+# PERSISTENCIA LOCAL: NOTICIAS, EMPRESAS DESTACADAS, VACANTES Y PROPUESTAS
+# ==============================================================================
 NOTICIAS_FILE = Path("noticias_semanales_coquimbo.json")
+EMPRESAS_FILE = Path("empresas_destacadas_coquimbo.json")
+VACANTES_FILE = Path("vacantes_coquimbo.json")
+PROPUESTAS_FILE = Path("propuestas_boletin.json")
 
 DEFAULT_NOTICIAS = [
     {
@@ -462,7 +485,7 @@ DEFAULT_NOTICIAS = [
         "territorio": "Provincia de Limarí",
         "titular": "Monitoreo de embalses y turnos de riego en valles agrícolas",
         "resumen": "Seguimiento operativo a caudales y disponibilidad hídrica para proteger huertos frutales y hortalizas de exportación.",
-        "fuente": "DGA / Junta de Vigilancia",
+        "fuente": "DGA",
         "url": "https://dga.mop.gob.cl/",
     },
     {
@@ -471,7 +494,7 @@ DEFAULT_NOTICIAS = [
         "territorio": "Región de Coquimbo",
         "titular": "Avances y tramitación de iniciativas de agua desalada para consumo e industria",
         "resumen": "Seguimiento a proyectos hídricos orientados a diversificar fuentes de agua y dar certeza a la inversión productiva y urbana.",
-        "fuente": "MOP / SEIA",
+        "fuente": "SEA / MOP",
         "url": "https://www.sea.gob.cl/",
     },
     {
@@ -498,7 +521,7 @@ DEFAULT_NOTICIAS = [
         "territorio": "Región de Coquimbo",
         "titular": "Cartera de proyectos y proyecciones de inversión pública y privada",
         "resumen": "Revisión de iniciativas en infraestructura, energía, minería y servicios que impulsan la generación de riqueza regional.",
-        "fuente": "CBC / SEIA",
+        "fuente": "SEIA",
         "url": "https://www.sea.gob.cl/",
     },
     {
@@ -507,7 +530,7 @@ DEFAULT_NOTICIAS = [
         "territorio": "La Serena",
         "titular": "Obras de bacheo, conservación vial y gestión de tránsito urbano",
         "resumen": "Seguimiento a reposición de pavimentos, pasos peatonales y fluidez vial en ejes de alto desplazamiento.",
-        "fuente": "SERVIU / Municipalidad",
+        "fuente": "MINVU / SERVIU",
         "url": "https://www.minvu.cl/",
     },
     {
@@ -516,41 +539,72 @@ DEFAULT_NOTICIAS = [
         "territorio": "Región de Coquimbo",
         "titular": "Prevención de incendios forestales e interfaz urbano-rural en temporada estival",
         "resumen": "Coordinación de cortafuegos, limpieza de vegetación seca y alerta preventiva ante altas temperaturas y viento.",
-        "fuente": "CONAF / SENAPRED",
+        "fuente": "CONAF",
         "url": "https://www.conaf.cl/",
     },
 ]
 
-def cargar_noticias() -> list:
-    if NOTICIAS_FILE.exists():
-        try:
-            return json.loads(NOTICIAS_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            return DEFAULT_NOTICIAS.copy()
-    return DEFAULT_NOTICIAS.copy()
+DEFAULT_EMPRESAS = [
+    {
+        "empresa": "Minera Los Pelambres (Antofagasta Minerals)",
+        "rubro": "Minería",
+        "territorio": "Salamanca",
+        "criterio": "Operación cuprífera clave en Choapa y tracción de proveedores/logística",
+        "fuente": "Cochilco / Reporte Sectorial",
+        "url": "https://www.cochilco.cl/web/",
+    },
+    {
+        "empresa": "Compañía Minera del Pacífico (CMP)",
+        "rubro": "Minería",
+        "territorio": "Coquimbo",
+        "criterio": "Operación minera y logística portuaria en la región",
+        "fuente": "SEIA / Registro Sectorial",
+        "url": "https://www.sea.gob.cl/",
+    },
+    {
+        "empresa": "Agroexportadoras y Packing del Limarí",
+        "rubro": "Agroindustria y Exportación",
+        "territorio": "Ovalle",
+        "criterio": "Motor exportador frutihortícola y empleo estacional en Limarí",
+        "fuente": "ODEPA",
+        "url": "https://www.odepa.gob.cl/",
+    },
+    {
+        "empresa": "Operadores Hoteleros y Servicios del Borde Costero",
+        "rubro": "Turismo y Servicios",
+        "territorio": "La Serena",
+        "criterio": "Dinamismo en alojamiento, gastronomía y servicios en conurbación",
+        "fuente": "Sernatur",
+        "url": "https://www.sernatur.cl/",
+    },
+]
 
-def guardar_noticias(lista: list) -> None:
-    NOTICIAS_FILE.write_text(json.dumps(lista, ensure_ascii=False, indent=2), encoding="utf-8")
-
-if "noticias_semana" not in st.session_state:
-    st.session_state.noticias_semana = cargar_noticias()
-
-def calcular_desocupados(ocupados: int, tasa_pct: float) -> int:
-    t = tasa_pct / 100.0
-    if t >= 1.0:
-        return 0
-    return round((ocupados / (1.0 - t)) - ocupados)
-
-def fmt_miles(n: int) -> str:
-    return f"{n:,}".replace(",", ".")
-
-def fmt_dec(x: float, dec: int = 1) -> str:
-    return f"{x:,.{dec}f}".replace(",", "X").replace(".", ",").replace("X", ".")
-
-# ==============================================================================
-# PERSISTENCIA LOCAL PARA PROPUESTAS
-# ==============================================================================
-PROPUESTAS_FILE = Path("propuestas_boletin.json")
+DEFAULT_VACANTES = [
+    {
+        "empresa": "Registro Semanal BNE / Portales Laborales",
+        "rubro": "Minería",
+        "territorio": "Salamanca",
+        "cargo": "Completar cargo publicado (ej. Operador / Mantención / Prevención)",
+        "fecha_revision": "2026-12-17",
+        "url": "https://www.bne.cl/",
+    },
+    {
+        "empresa": "Registro Semanal BNE / Portales Laborales",
+        "rubro": "Agroindustria y Exportación",
+        "territorio": "Ovalle",
+        "cargo": "Completar cargo publicado (ej. Control de Calidad / Logística / Campo)",
+        "fecha_revision": "2026-12-17",
+        "url": "https://www.bne.cl/",
+    },
+    {
+        "empresa": "Registro Semanal BNE / Portales Laborales",
+        "rubro": "Turismo y Servicios",
+        "territorio": "La Serena",
+        "cargo": "Completar cargo publicado (ej. Administración / Atención / Ventas)",
+        "fecha_revision": "2026-12-17",
+        "url": "https://www.bne.cl/",
+    },
+]
 
 DEFAULT_PROPUESTAS = [
     {
@@ -569,19 +623,37 @@ DEFAULT_PROPUESTAS = [
     },
 ]
 
-def cargar_propuestas() -> list:
-    if PROPUESTAS_FILE.exists():
+def _cargar_json(ruta: Path, por_defecto: list) -> list:
+    if ruta.exists():
         try:
-            return json.loads(PROPUESTAS_FILE.read_text(encoding="utf-8"))
+            return json.loads(ruta.read_text(encoding="utf-8"))
         except Exception:
-            return DEFAULT_PROPUESTAS.copy()
-    return DEFAULT_PROPUESTAS.copy()
+            return por_defecto.copy()
+    return por_defecto.copy()
 
-def guardar_propuestas(lista: list) -> None:
-    PROPUESTAS_FILE.write_text(json.dumps(lista, ensure_ascii=False, indent=2), encoding="utf-8")
+def _guardar_json(ruta: Path, lista: list) -> None:
+    ruta.write_text(json.dumps(lista, ensure_ascii=False, indent=2), encoding="utf-8")
 
+if "noticias_semana" not in st.session_state:
+    st.session_state.noticias_semana = _cargar_json(NOTICIAS_FILE, DEFAULT_NOTICIAS)
+if "empresas_destacadas" not in st.session_state:
+    st.session_state.empresas_destacadas = _cargar_json(EMPRESAS_FILE, DEFAULT_EMPRESAS)
+if "vacantes_activas" not in st.session_state:
+    st.session_state.vacantes_activas = _cargar_json(VACANTES_FILE, DEFAULT_VACANTES)
 if "propuestas" not in st.session_state:
-    st.session_state.propuestas = cargar_propuestas()
+    st.session_state.propuestas = _cargar_json(PROPUESTAS_FILE, DEFAULT_PROPUESTAS)
+
+def calcular_desocupados(ocupados: int, tasa_pct: float) -> int:
+    t = tasa_pct / 100.0
+    if t >= 1.0:
+        return 0
+    return round((ocupados / (1.0 - t)) - ocupados)
+
+def fmt_miles(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+def fmt_dec(x: float, dec: int = 1) -> str:
+    return f"{x:,.{dec}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 # ==============================================================================
 # BARRA LATERAL: FILTROS TERRITORIALES, SEMANA Y ACTUALIZACIÓN
@@ -642,7 +714,7 @@ st.markdown(
     <div class="header-box">
         <span class="badge-gold">{semana_sel} · {data["tipo"]}</span>
         <h1>Boletín Económico Ejecutivo · {seleccion}</h1>
-        <p>Rubro líder: <strong>{data["rubro_lider"]}</strong> &nbsp;|&nbsp; Macro, empleo, empresas y noticias semanales de la región</p>
+        <p>Rubro líder: <strong>{data["rubro_lider"]}</strong> &nbsp;|&nbsp; Macro, empleo, empresas, vacantes y noticias semanales</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -866,9 +938,126 @@ with col_news_add:
                 "url": n_url.strip(),
             }
             st.session_state.noticias_semana.insert(0, nueva_n)
-            guardar_noticias(st.session_state.noticias_semana)
+            _guardar_json(NOTICIAS_FILE, st.session_state.noticias_semana)
             st.success("Noticia publicada en el boletín.")
             st.rerun()
+
+# ==============================================================================
+# EMPRESAS DESTACADAS Y OFERTAS DE TRABAJO ACTIVAS
+# ==============================================================================
+st.markdown(
+    '<div class="section-title">Empresas Destacadas y Ofertas de Trabajo Activas</div>',
+    unsafe_allow_html=True,
+)
+st.caption(
+    "Seguimiento de actores relevantes de la región y vacantes publicadas en bolsas/portales (verifica siempre vigencia y enlace en la fuente original)."
+)
+
+emp_f1, emp_f2 = st.columns([1.2, 1])
+with emp_f1:
+    rubro_emp_filtro = st.selectbox("Filtrar por rubro empresarial", ["Todos"] + RUBROS_EMPRESAS)
+with emp_f2:
+    solo_terr_emp = st.checkbox(f"Filtrar empresas y vacantes por '{seleccion}'", value=False)
+
+tab_emp, tab_vac = st.tabs(["🏢 Empresas Destacadas", "💼 Ofertas de Trabajo Publicadas"])
+
+with tab_emp:
+    empresas_visibles = [
+        e for e in st.session_state.empresas_destacadas
+        if (rubro_emp_filtro == "Todos" or e["rubro"] == rubro_emp_filtro)
+        and (not solo_terr_emp or e["territorio"] == seleccion)
+    ]
+    e_col_list, e_col_form = st.columns([1.5, 1])
+    with e_col_list:
+        if not empresas_visibles:
+            st.info("No hay empresas registradas con ese filtro.")
+        else:
+            for e in empresas_visibles:
+                link_e = (
+                    f' · <a href="{e["url"]}" target="_blank" style="color:#1E3A5F; font-weight:600; text-decoration:none;">Fuente</a>'
+                    if e.get("url") else ""
+                )
+                st.markdown(
+                    f"""
+                    <div class="emp-card">
+                        <div class="news-meta">{e["rubro"]} &nbsp;·&nbsp; {e["territorio"]}</div>
+                        <div style="font-size:1.0rem; font-weight:700; color:#0B1F3A; margin:0.2rem 0;">{e["empresa"]}</div>
+                        <div style="font-size:0.87rem; color:#334155;">{e["criterio"]}</div>
+                        <div style="font-size:0.75rem; color:#64748B; margin-top:0.3rem;">Referencia: <strong>{e["fuente"]}</strong>{link_e}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+    with e_col_form:
+        with st.form("form_empresa_dest", clear_on_submit=True):
+            st.markdown("**Registrar empresa destacada**")
+            e_nom = st.text_input("Nombre de la empresa")
+            e_rub = st.selectbox("Rubro", RUBROS_EMPRESAS)
+            e_ter = st.selectbox("Territorio", list(TERRITORIOS.keys()), index=list(TERRITORIOS.keys()).index(seleccion))
+            e_cri = st.text_area("Motivo / aporte en la región", height=75)
+            e_fue = st.text_input("Fuente o medio")
+            e_url = st.text_input("Enlace (opcional)")
+            if st.form_submit_button("Guardar empresa") and e_nom.strip():
+                st.session_state.empresas_destacadas.insert(
+                    0,
+                    {
+                        "empresa": e_nom.strip(),
+                        "rubro": e_rub,
+                        "territorio": e_ter,
+                        "criterio": e_cri.strip() or "Presencia relevante en la región.",
+                        "fuente": e_fue.strip() or "Registro regional",
+                        "url": e_url.strip(),
+                    },
+                )
+                _guardar_json(EMPRESAS_FILE, st.session_state.empresas_destacadas)
+                st.success("Empresa agregada.")
+                st.rerun()
+
+with tab_vac:
+    vacantes_visibles = [
+        v for v in st.session_state.vacantes_activas
+        if (rubro_emp_filtro == "Todos" or v["rubro"] == rubro_emp_filtro)
+        and (not solo_terr_emp or v["territorio"] == seleccion)
+    ]
+    if vacantes_visibles:
+        df_vac = pd.DataFrame(vacantes_visibles)
+        st.dataframe(df_vac, use_container_width=True, hide_index=True)
+        csv_vac = df_vac.to_csv(index=False).encode("utf-8-sig")
+        st.download_button(
+            "⬇️ Descargar ofertas visibles (CSV)",
+            data=csv_vac,
+            file_name="vacantes_coquimbo.csv",
+            mime="text/csv",
+        )
+    else:
+        st.info("No hay ofertas publicadas registradas con ese filtro.")
+
+    with st.expander("➕ Registrar oferta de trabajo publicada"):
+        with st.form("form_vacante", clear_on_submit=True):
+            vc1, vc2 = st.columns(2)
+            with vc1:
+                v_emp = st.text_input("Empresa o fuente de la oferta")
+                v_rub = st.selectbox("Rubro", RUBROS_EMPRESAS, key="v_rub")
+                v_ter = st.selectbox("Comuna / Territorio", list(TERRITORIOS.keys()), index=list(TERRITORIOS.keys()).index(seleccion), key="v_ter")
+            with vc2:
+                v_car = st.text_input("Cargo / Área / Vacantes")
+                v_fec = st.text_input("Fecha de revisión", value=datetime.now().strftime("%Y-%m-%d"))
+                v_url = st.text_input("Enlace directo al aviso (ej. BNE / portal)")
+            if st.form_submit_button("Agregar oferta") and v_emp.strip() and v_car.strip():
+                st.session_state.vacantes_activas.insert(
+                    0,
+                    {
+                        "empresa": v_emp.strip(),
+                        "rubro": v_rub,
+                        "territorio": v_ter,
+                        "cargo": v_car.strip(),
+                        "fecha_revision": v_fec.strip() or datetime.now().strftime("%Y-%m-%d"),
+                        "url": v_url.strip() or "https://www.bne.cl/",
+                    },
+                )
+                _guardar_json(VACANTES_FILE, st.session_state.vacantes_activas)
+                st.success("Oferta agregada.")
+                st.rerun()
 
 # ==============================================================================
 # ESPACIO PARA PROPUESTAS Y DESCARGA
@@ -899,8 +1088,9 @@ with col_form:
                 "fecha": datetime.now().strftime("%Y-%m-%d"),
             }
             st.session_state.propuestas.insert(0, nueva)
-            guardar_propuestas(st.session_state.propuestas)
+            _guardar_json(PROPUESTAS_FILE, st.session_state.propuestas)
             st.success("Propuesta guardada correctamente.")
+            st.rerun()
 
     if st.session_state.propuestas:
         df_prop = pd.DataFrame(st.session_state.propuestas)
@@ -946,5 +1136,6 @@ st.markdown("---")
 st.caption(
     "**Nota metodológica:** Indicadores macroeconómicos consultados vía `mindicador.cl` (Banco Central), con respaldo verificado al 17 dic 2026 "
     "(Dólar $1.009,79; Cobre US$ 5,22/lb al 15 dic 2026; Desocupación regional 9,0% ago–oct 2026, INE ENE N°248). "
-    "Los desgloses provinciales y comunales son referenciales y actualizables mediante planillas CSV."
+    "Los desgloses provinciales y comunales son referenciales y actualizables mediante planillas CSV. "
+    "Las empresas destacadas y ofertas laborales dependen de registros y fuentes externas consultadas."
 )
