@@ -11,7 +11,7 @@ import streamlit as st
 # CONFIGURACIÓN DE PÁGINA Y ESTILO EJECUTIVO / CORPORATIVO
 # ==============================================================================
 st.set_page_config(
-    page_title="Boletín Económico Ejecutivo · Región de Coquimbo",
+    page_title="Boletín Semanal Ejecutivo · Región de Coquimbo",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -26,7 +26,7 @@ CUSTOM_CSS = """
         padding: 1.5rem 2rem;
         border-radius: 10px;
         border-bottom: 4px solid #C59B27;
-        margin-bottom: 1.2rem;
+        margin-bottom: 1.1rem;
     }
     .header-box h1 { color: #FFFFFF; font-size: 1.75rem; margin: 0 0 0.25rem 0; font-weight: 700; }
     .header-box p { color: #DCE6F2; margin: 0; font-size: 0.95rem; }
@@ -36,7 +36,7 @@ CUSTOM_CSS = """
         color: #0B1F3A;
         font-weight: 700;
         font-size: 0.72rem;
-        padding: 0.2rem 0.6rem;
+        padding: 0.2rem 0.65rem;
         border-radius: 4px;
         text-transform: uppercase;
         letter-spacing: 0.04em;
@@ -72,7 +72,7 @@ CUSTOM_CSS = """
         font-weight: 700;
         border-left: 4px solid #C59B27;
         padding-left: 0.65rem;
-        margin: 1.4rem 0 0.8rem 0;
+        margin: 1.45rem 0 0.8rem 0;
     }
     .macro-strip {
         background: #FFFFFF;
@@ -84,6 +84,21 @@ CUSTOM_CSS = """
         color: #0B1F3A;
         line-height: 1.6;
     }
+    .news-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-left: 4px solid #1E3A5F;
+        border-radius: 6px;
+        padding: 0.9rem 1.1rem;
+        margin-bottom: 0.7rem;
+    }
+    .news-meta {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #9A7410;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
     .propuesta-card {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
@@ -91,13 +106,6 @@ CUSTOM_CSS = """
         border-radius: 6px;
         padding: 0.9rem 1.1rem;
         margin-bottom: 0.7rem;
-    }
-    .news-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 6px;
-        padding: 0.85rem 1rem;
-        margin-bottom: 0.6rem;
     }
 </style>
 """
@@ -414,26 +422,118 @@ TERRITORIOS = {
     },
 }
 
-NOTICIAS_REF = [
+CATEGORIAS_NOTICIAS = [
+    "Agro",
+    "Minería",
+    "Turismo",
+    "Inversión y Proyecciones",
+    "Sequía",
+    "Desaladoras",
+    "Urbanismo y Calles",
+    "Riesgos de Incendios",
+    "Empleo y Empresas",
+]
+
+# Plantilla editorial semanal: puedes registrar/editar las noticias de cada semana
+NOTICIAS_FILE = Path("noticias_semanales_coquimbo.json")
+
+DEFAULT_NOTICIAS = [
     {
-        "titular": "Tasa de desocupación regional alcanza 9,0% en trimestre móvil ago–oct 2026",
-        "resumen": "El INE reportó un incremento de 16,4% en 12 meses en el número de personas desocupadas y una informalidad laboral de 31,9% en la Región de Coquimbo.",
-        "fuente": "INE Región de Coquimbo (ENE N°248)",
-        "url": "https://regiones.ine.cl/coquimbo/prensa/la-tasa-de-desocupaci%C3%B3n-en-la-regi%C3%B3n-de-coquimbo-fue-9-0-en-el-trimestre-agosto---octubre-2026",
+        "semana": "Semana del 14 al 20 dic 2026",
+        "categoria": "Empleo y Empresas",
+        "territorio": "Región de Coquimbo",
+        "titular": "Desocupación regional en 9,0% y alza de 16,4% en desocupados en 12 meses",
+        "resumen": "El trimestre móvil agosto–octubre 2026 de la ENE del INE reflejó 9,0% de desocupación e informalidad de 31,9%, reforzando el foco en inversión y empleo formal.",
+        "fuente": "INE Coquimbo (ENE N°248)",
+        "url": "https://regiones.ine.cl/coquimbo/",
     },
     {
-        "titular": "Precio del cobre se mantiene sobre US$ 5,20/lb impulsando cartera minera regional",
-        "resumen": "El dinamismo del metal rojo respalda proyectos de inversión, proveedores locales y exportación en Elqui y Choapa.",
+        "semana": "Semana del 14 al 20 dic 2026",
+        "categoria": "Minería",
+        "territorio": "Provincia de Choapa",
+        "titular": "Precio del cobre sobre US$ 5,20/lb sostiene actividad y encadenamientos productivos",
+        "resumen": "La cotización del cobre apoya el flujo de inversión, servicios y empleo asociado a faenas mineras y logística portuaria en la región.",
         "fuente": "Cochilco",
         "url": "https://www.cochilco.cl/web/",
     },
     {
-        "titular": "Tipo de cambio y competitividad exportadora para agroindustria y turismo",
-        "resumen": "Un dólar observado sobre los $1.000 favorece los retornos en pesos de la uva de mesa, pisco y la llegada de turistas extranjeros.",
-        "fuente": "Banco Central de Chile",
-        "url": "https://si3.bcentral.cl/bdemovil/BDE/Series/MOV_SC_TC1",
+        "semana": "Semana del 14 al 20 dic 2026",
+        "categoria": "Sequía",
+        "territorio": "Provincia de Limarí",
+        "titular": "Monitoreo de embalses y turnos de riego en valles agrícolas",
+        "resumen": "Seguimiento operativo a caudales y disponibilidad hídrica para proteger huertos frutales y hortalizas de exportación.",
+        "fuente": "DGA / Junta de Vigilancia",
+        "url": "https://dga.mop.gob.cl/",
+    },
+    {
+        "semana": "Semana del 14 al 20 dic 2026",
+        "categoria": "Desaladoras",
+        "territorio": "Región de Coquimbo",
+        "titular": "Avances y tramitación de iniciativas de agua desalada para consumo e industria",
+        "resumen": "Seguimiento a proyectos hídricos orientados a diversificar fuentes de agua y dar certeza a la inversión productiva y urbana.",
+        "fuente": "MOP / SEIA",
+        "url": "https://www.sea.gob.cl/",
+    },
+    {
+        "semana": "Semana del 14 al 20 dic 2026",
+        "categoria": "Agro",
+        "territorio": "Provincia de Limarí",
+        "titular": "Preparación de cosechas, embalaje y logística exportadora de temporada",
+        "resumen": "Coordinación de mano de obra agrícola, cadenas de frío y salida portuaria de productos frutihortícolas.",
+        "fuente": "ODEPA",
+        "url": "https://www.odepa.gob.cl/",
+    },
+    {
+        "semana": "Semana del 14 al 20 dic 2026",
+        "categoria": "Turismo",
+        "territorio": "Provincia de Elqui",
+        "titular": "Proyección de reservas hoteleras y servicios turísticos para verano",
+        "resumen": "Evaluación de ocupación en borde costero y valles, con foco en gastronomía, astroturismo y comercio local.",
+        "fuente": "Sernatur Coquimbo",
+        "url": "https://www.sernatur.cl/",
+    },
+    {
+        "semana": "Semana del 14 al 20 dic 2026",
+        "categoria": "Inversión y Proyecciones",
+        "territorio": "Región de Coquimbo",
+        "titular": "Cartera de proyectos y proyecciones de inversión pública y privada",
+        "resumen": "Revisión de iniciativas en infraestructura, energía, minería y servicios que impulsan la generación de riqueza regional.",
+        "fuente": "CBC / SEIA",
+        "url": "https://www.sea.gob.cl/",
+    },
+    {
+        "semana": "Semana del 14 al 20 dic 2026",
+        "categoria": "Urbanismo y Calles",
+        "territorio": "La Serena",
+        "titular": "Obras de bacheo, conservación vial y gestión de tránsito urbano",
+        "resumen": "Seguimiento a reposición de pavimentos, pasos peatonales y fluidez vial en ejes de alto desplazamiento.",
+        "fuente": "SERVIU / Municipalidad",
+        "url": "https://www.minvu.cl/",
+    },
+    {
+        "semana": "Semana del 14 al 20 dic 2026",
+        "categoria": "Riesgos de Incendios",
+        "territorio": "Región de Coquimbo",
+        "titular": "Prevención de incendios forestales e interfaz urbano-rural en temporada estival",
+        "resumen": "Coordinación de cortafuegos, limpieza de vegetación seca y alerta preventiva ante altas temperaturas y viento.",
+        "fuente": "CONAF / SENAPRED",
+        "url": "https://www.conaf.cl/",
     },
 ]
+
+def cargar_noticias() -> list:
+    if NOTICIAS_FILE.exists():
+        try:
+            return json.loads(NOTICIAS_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            return DEFAULT_NOTICIAS.copy()
+    return DEFAULT_NOTICIAS.copy()
+
+def guardar_noticias(lista: list) -> None:
+    NOTICIAS_FILE.write_text(json.dumps(lista, ensure_ascii=False, indent=2), encoding="utf-8")
+
+if "noticias_semana" not in st.session_state:
+    st.session_state.noticias_semana = cargar_noticias()
 
 def calcular_desocupados(ocupados: int, tasa_pct: float) -> int:
     t = tasa_pct / 100.0
@@ -467,13 +567,6 @@ DEFAULT_PROPUESTAS = [
         "detalle": "Incentivar consorcios productivos agrícolas para asegurar continuidad de cosechas de exportación y proteger el empleo formal.",
         "fecha": "2026-12-17",
     },
-    {
-        "territorio": "La Serena",
-        "eje": "Turismo e Inversión",
-        "titulo": "Extensión de temporada turística mediante agenda ejecutiva y astroturismo",
-        "detalle": "Coordinar oferta hotelera y de servicios para congresos y turismo de intereses especiales entre marzo y noviembre.",
-        "fecha": "2026-12-17",
-    },
 ]
 
 def cargar_propuestas() -> list:
@@ -491,11 +584,11 @@ if "propuestas" not in st.session_state:
     st.session_state.propuestas = cargar_propuestas()
 
 # ==============================================================================
-# BARRA LATERAL: FILTROS TERRITORIALES Y ACTUALIZACIÓN
+# BARRA LATERAL: FILTROS TERRITORIALES, SEMANA Y ACTUALIZACIÓN
 # ==============================================================================
 with st.sidebar:
-    st.markdown("### Panel de Control Territorial")
-    nivel = st.radio("Nivel de visualización", ["Región", "Provincia", "Comuna"], index=0)
+    st.markdown("### Panel de Control")
+    nivel = st.radio("Nivel territorial", ["Región", "Provincia", "Comuna"], index=0)
 
     if nivel == "Región":
         seleccion = "Región de Coquimbo"
@@ -509,12 +602,17 @@ with st.sidebar:
         comunas = [k for k, v in TERRITORIOS.items() if "Comuna" in v["tipo"]]
         seleccion = st.selectbox("Selecciona una comuna", sorted(comunas))
 
+    semanas_disp = sorted(list({n["semana"] for n in st.session_state.noticias_semana}), reverse=True)
+    if not semanas_disp:
+        semanas_disp = ["Semana del 14 al 20 dic 2026"]
+    semana_sel = st.selectbox("Edición semanal del boletín", semanas_disp)
+
     st.markdown("---")
     if st.button("🔄 Actualizar indicadores macro en vivo", use_container_width=True):
         st.cache_data.clear()
         st.rerun()
 
-    st.markdown("### Carga de Datos Oficiales")
+    st.markdown("### Carga de Planillas CSV")
     archivo_csv = st.file_uploader(
         "Cargar CSV (INE / RES / Sernatur)",
         type=["csv"],
@@ -525,9 +623,9 @@ with st.sidebar:
         st.success(f"Archivo cargado: {len(st.session_state['df_uploaded'])} filas.")
 
     st.markdown("---")
-    estado_api = "🟢 Conectado a API en vivo" if MACRO_REF["en_vivo"] else "🟡 Usando respaldo verificado"
+    estado_api = "🟢 API en vivo" if MACRO_REF["en_vivo"] else "🟡 Respaldo verificado"
     st.caption(
-        f"**Estado Macro:** {estado_api}\n\n"
+        f"**Macro:** {estado_api}\n\n"
         "📅 **Corte:** 17 de diciembre de 2026\n\n"
         "Enfoque: **inversión, productividad y generación de riqueza** regional."
     )
@@ -542,9 +640,9 @@ fuerza_trabajo = data["ocupados"] + desocupados
 st.markdown(
     f"""
     <div class="header-box">
-        <span class="badge-gold">{data["tipo"]}</span>
+        <span class="badge-gold">{semana_sel} · {data["tipo"]}</span>
         <h1>Boletín Económico Ejecutivo · {seleccion}</h1>
-        <p>Rubro líder: <strong>{data["rubro_lider"]}</strong> &nbsp;|&nbsp; Seguimiento macroeconómico, empleo, empresas y turismo</p>
+        <p>Rubro líder: <strong>{data["rubro_lider"]}</strong> &nbsp;|&nbsp; Macro, empleo, empresas y noticias semanales de la región</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -558,7 +656,7 @@ imacec_txt = f"{fmt_dec(MACRO_REF['imacec'], 1)}%" if MACRO_REF["imacec"] is not
 st.markdown(
     f"""
     <div class="macro-strip">
-        <strong>Macro de Referencia:</strong> &nbsp;
+        <strong>Indicadores Macroeconómicos:</strong> &nbsp;
         💵 <strong>Dólar:</strong> ${fmt_dec(MACRO_REF["dolar"], 2)} <span style="color:#64748B;">({MACRO_REF["dolar_fecha"]})</span> &nbsp;|&nbsp;
         ⛏️ <strong>Cobre:</strong> US$ {fmt_dec(MACRO_REF["cobre"], 2)}/lb <span style="color:#64748B;">({MACRO_REF["cobre_fecha"]})</span> &nbsp;|&nbsp;
         📊 <strong>UF:</strong> {uf_txt} &nbsp;|&nbsp;
@@ -639,65 +737,6 @@ with c4:
     )
 
 # ==============================================================================
-# CUADRO RESUMEN EJECUTIVO
-# ==============================================================================
-st.markdown('<div class="section-title">Cuadro Resumen Ejecutivo</div>', unsafe_allow_html=True)
-
-def semaforo(cond_favorable: bool, cond_atencion: bool) -> str:
-    if cond_favorable:
-        return "🟢 Favorable"
-    if cond_atencion:
-        return "🔴 Atención"
-    return "🟡 Estable"
-
-resumen_rows = [
-    {
-        "Indicador": "Actividad Económica (Interanual YoY)",
-        "Valor Actual": f"+{fmt_dec(data['actividad_yoy'])}%",
-        "Referencia / Cantidad": data["actividad_var"],
-        "Estado": semaforo(data["actividad_yoy"] >= 3.0, data["actividad_yoy"] < 2.0),
-        "Fuente Oficial": "Banco Central / INE",
-    },
-    {
-        "Indicador": "Desocupación (Índice y Personas)",
-        "Valor Actual": f"{fmt_dec(data['tasa_desocupacion'])}%",
-        "Referencia / Cantidad": f"{fmt_miles(desocupados)} desocupados / {fmt_miles(fuerza_trabajo)} FT",
-        "Estado": semaforo(data["tasa_desocupacion"] < 7.5, data["tasa_desocupacion"] >= 8.8),
-        "Fuente Oficial": "INE ENE N°248 (ago–oct 2026)",
-    },
-    {
-        "Indicador": "Ocupación Informal",
-        "Valor Actual": f"{fmt_dec(data['informalidad'])}%",
-        "Referencia / Cantidad": f"{fmt_miles(data['ocupados'])} ocupados totales",
-        "Estado": semaforo(data["informalidad"] < 28.0, data["informalidad"] >= 33.0),
-        "Fuente Oficial": "INE Región de Coquimbo",
-    },
-    {
-        "Indicador": "Creación de Nuevas Empresas",
-        "Valor Actual": f"{fmt_miles(data['nuevas_empresas'])} emp.",
-        "Referencia / Cantidad": "Registro mensual estimado",
-        "Estado": semaforo(data["nuevas_empresas"] >= 50, data["nuevas_empresas"] < 10),
-        "Fuente Oficial": "Registro de Empresas y Sociedades",
-    },
-    {
-        "Indicador": "Actividad Hotelera (Ocupación)",
-        "Valor Actual": f"{fmt_dec(data['ocupacion_hotelera'])}%",
-        "Referencia / Cantidad": "Tasa de ocupación de habitaciones",
-        "Estado": semaforo(data["ocupacion_hotelera"] >= 58.0, data["ocupacion_hotelera"] < 40.0),
-        "Fuente Oficial": "INE EMAT / Sernatur",
-    },
-    {
-        "Indicador": "Exportaciones de Bienes (ref.)",
-        "Valor Actual": f"US$ {fmt_dec(data['exportaciones_musd'])} MM",
-        "Referencia / Cantidad": data["rubro_lider"],
-        "Estado": semaforo(data["exportaciones_musd"] >= 40.0, data["exportaciones_musd"] < 8.0),
-        "Fuente Oficial": "Aduanas / Cochilco / ODEPA",
-    },
-]
-
-st.dataframe(pd.DataFrame(resumen_rows), use_container_width=True, hide_index=True)
-
-# ==============================================================================
 # GRÁFICOS INTERACTIVOS
 # ==============================================================================
 st.markdown('<div class="section-title">Análisis Comparativo Territorial</div>', unsafe_allow_html=True)
@@ -737,7 +776,7 @@ with g1:
         color_discrete_sequence=["#0B1F3A"],
     )
     fig_emp.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
-    fig_emp.update_layout(height=340, margin=dict(l=20, r=20, t=45, b=20), plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF", yaxis_title="Tasa (%)", xaxis_title="")
+    fig_emp.update_layout(height=330, margin=dict(l=20, r=20, t=45, b=20), plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF", yaxis_title="Tasa (%)", xaxis_title="")
     st.plotly_chart(fig_emp, use_container_width=True)
     st.caption("Fuente: INE ENE N°248 (regional) y desagregación estructural referencial.")
 
@@ -752,29 +791,84 @@ with g2:
         color_discrete_sequence=["#C59B27"],
     )
     fig_hot.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
-    fig_hot.update_layout(height=340, margin=dict(l=20, r=20, t=45, b=20), plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF", yaxis_title="Ocupación (%)", xaxis_title="")
+    fig_hot.update_layout(height=330, margin=dict(l=20, r=20, t=45, b=20), plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF", yaxis_title="Ocupación (%)", xaxis_title="")
     st.plotly_chart(fig_hot, use_container_width=True)
     st.caption("Fuente: INE EMAT / Sernatur (referencia estructural).")
 
 if "df_uploaded" in st.session_state:
-    st.markdown('<div class="section-title">Vista Previa · Datos Oficiales Cargados (CSV)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Vista Previa · Planilla CSV Cargada</div>', unsafe_allow_html=True)
     st.dataframe(st.session_state["df_uploaded"].head(20), use_container_width=True)
 
 # ==============================================================================
-# NOTICIAS ECONÓMICAS CLAVE
+# NOTICIAS IMPORTANTES DE LA SEMANA POR RUBRO Y TEMA
 # ==============================================================================
-st.markdown('<div class="section-title">Noticias y Coyuntura Económica</div>', unsafe_allow_html=True)
-for n in NOTICIAS_REF:
-    st.markdown(
-        f"""
-        <div class="news-card">
-            <div style="font-size:0.96rem; font-weight:700; color:#0B1F3A;">{n['titular']}</div>
-            <div style="font-size:0.86rem; color:#334155; margin:0.2rem 0 0.35rem 0;">{n['resumen']}</div>
-            <div style="font-size:0.75rem; color:#64748B;">Fuente: <a href="{n['url']}" target="_blank" style="color:#1E3A5F; font-weight:600; text-decoration:none;">{n['fuente']}</a></div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+st.markdown(
+    f'<div class="section-title">Noticias Clave de la Semana · {semana_sel}</div>',
+    unsafe_allow_html=True,
+)
+
+f_col1, f_col2 = st.columns([1.2, 1])
+with f_col1:
+    cat_filtro = st.selectbox("Filtrar por tema / rubro", ["Todos"] + CATEGORIAS_NOTICIAS)
+with f_col2:
+    solo_terr_news = st.checkbox(f"Filtrar por '{seleccion}' (o regional)", value=False)
+
+noticias_filtradas = [
+    n for n in st.session_state.noticias_semana
+    if n["semana"] == semana_sel
+    and (cat_filtro == "Todos" or n["categoria"] == cat_filtro)
+    and (not solo_terr_news or n["territorio"] in [seleccion, "Región de Coquimbo"])
+]
+
+col_news_feed, col_news_add = st.columns([1.5, 1])
+
+with col_news_feed:
+    if not noticias_filtradas:
+        st.info("No hay noticias registradas con ese filtro en esta semana.")
+    else:
+        for n in noticias_filtradas:
+            url_html = (
+                f' · <a href="{n["url"]}" target="_blank" style="color:#1E3A5F; font-weight:600; text-decoration:none;">Ver fuente</a>'
+                if n.get("url") else ""
+            )
+            st.markdown(
+                f"""
+                <div class="news-card">
+                    <div class="news-meta">{n["categoria"]} &nbsp;·&nbsp; {n["territorio"]}</div>
+                    <div style="font-size:1.0rem; font-weight:700; color:#0B1F3A; margin:0.2rem 0;">{n["titular"]}</div>
+                    <div style="font-size:0.87rem; color:#334155; margin-bottom:0.35rem;">{n["resumen"]}</div>
+                    <div style="font-size:0.75rem; color:#64748B;">Fuente: <strong>{n["fuente"]}</strong>{url_html}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+with col_news_add:
+    with st.form("form_noticia_semana", clear_on_submit=True):
+        st.markdown("**Publicar noticia de la semana**")
+        n_sem = st.text_input("Semana", value=semana_sel)
+        n_cat = st.selectbox("Tema / Rubro", CATEGORIAS_NOTICIAS)
+        n_terr = st.selectbox("Territorio", list(TERRITORIOS.keys()), index=list(TERRITORIOS.keys()).index(seleccion))
+        n_tit = st.text_input("Titular de la noticia")
+        n_res = st.text_area("Resumen breve", height=80)
+        n_fue = st.text_input("Fuente (ej. Diario El Día, Cochilco, CONAF)")
+        n_url = st.text_input("Enlace de respaldo (opcional)")
+        n_sub = st.form_submit_button("Agregar noticia al boletín")
+
+        if n_sub and n_tit.strip():
+            nueva_n = {
+                "semana": n_sem.strip() or semana_sel,
+                "categoria": n_cat,
+                "territorio": n_terr,
+                "titular": n_tit.strip(),
+                "resumen": n_res.strip() or "Sin resumen adicional.",
+                "fuente": n_fue.strip() or "Fuente por verificar",
+                "url": n_url.strip(),
+            }
+            st.session_state.noticias_semana.insert(0, nueva_n)
+            guardar_noticias(st.session_state.noticias_semana)
+            st.success("Noticia publicada en el boletín.")
+            st.rerun()
 
 # ==============================================================================
 # ESPACIO PARA PROPUESTAS Y DESCARGA
@@ -808,7 +902,6 @@ with col_form:
             guardar_propuestas(st.session_state.propuestas)
             st.success("Propuesta guardada correctamente.")
 
-    # Botones de descarga de propuestas
     if st.session_state.propuestas:
         df_prop = pd.DataFrame(st.session_state.propuestas)
         csv_bytes = df_prop.to_csv(index=False).encode("utf-8-sig")
@@ -851,8 +944,7 @@ with col_list:
 # ==============================================================================
 st.markdown("---")
 st.caption(
-    "**Nota metodológica:** Los indicadores macroeconómicos de cabecera (Dólar, UF, UTM, IPC, Imacec) se consultan en vivo desde `mindicador.cl` "
-    "(fuente oficial Banco Central), con respaldo verificado al 17 dic 2026 ($1.009,79). El cobre corresponde a la referencia Cochilco (US$ 5,22/lb al 15 dic 2026) "
-    "y la tasa regional de desocupación al INE ENE N°248 (9,0% ago–oct 2026). Los desgloses provinciales y comunales se presentan como estructura referencial "
-    "y pueden actualizarse cargando archivos CSV oficiales."
+    "**Nota metodológica:** Indicadores macroeconómicos consultados vía `mindicador.cl` (Banco Central), con respaldo verificado al 17 dic 2026 "
+    "(Dólar $1.009,79; Cobre US$ 5,22/lb al 15 dic 2026; Desocupación regional 9,0% ago–oct 2026, INE ENE N°248). "
+    "Los desgloses provinciales y comunales son referenciales y actualizables mediante planillas CSV."
 )
