@@ -1,29 +1,8 @@
 {
-    "capital_inicial": 132284.21,
-    "ganancia_cerrada": -1233.6036736146832,
-    "posiciones": [
-        {
-            "ticker": "U",
-            "precio_entrada": 49.94,
-            "acciones": 529.7726
-        },
-        {
-            "ticker": "PLTR",
-            "precio_entrada": 204.26,
-            "acciones": 129.5253
-        },
-        {
-            "ticker": "TSLA",
-            "precio_entrada": 393.33,
-            "acciones": 67.2637
-        },
-        {
-            "ticker": "NVDA",
-            "precio_entrada": 141.22,
-            "acciones": 187.3449
-        }
-    ],
-    "peak_flotante": 1.8724548074568002,
+    "capital_inicial": 133483.67,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en COIN a -4.39% ($-1066.38 USD).",
@@ -210,6 +189,10 @@
         {
             "Fecha": "17/12/2026",
             "Capital": 132284.21
+        },
+        {
+            "Fecha": "21/12/2026",
+            "Capital": 133483.67
         }
     ]
 }
