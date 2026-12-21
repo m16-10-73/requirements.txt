@@ -1,12 +1,7 @@
 {
     "capital_inicial": 132284.21,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -1233.6036736146832,
     "posiciones": [
-        {
-            "ticker": "MARA",
-            "precio_entrada": 5.04,
-            "acciones": 5249.3735
-        },
         {
             "ticker": "U",
             "precio_entrada": 49.94,
@@ -75,7 +70,8 @@
         "[20:23:49] 🛡️ SL (-1.00%): RBLX a -1.63% ($-401.04 USD).",
         "[14:55:29] 🛡️ SL (-1.00%): TSLA a -1.05% ($-259.97 USD).",
         "[14:55:29] 🛡️ SL (-1.00%): COIN a -3.07% ($-761.46 USD).",
-        "[14:47:49] 🛡️ SL (-1.00%): SHOP a -3.70% ($-930.53 USD)."
+        "[14:47:49] 🛡️ SL (-1.00%): SHOP a -3.70% ($-930.53 USD).",
+        "[14:38:06] 🛡️ SL (-1.00%): MARA a -4.66% ($-1233.60 USD)."
     ],
     "ultimo_cierre_automatico": "17/12/2026",
     "historial_rendimiento": [
