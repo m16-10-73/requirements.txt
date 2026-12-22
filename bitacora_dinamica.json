@@ -1,19 +1,8 @@
 {
-    "capital_inicial": 108555.14,
-    "ganancia_cerrada": -299.29606215625313,
-    "posiciones": [
-        {
-            "ticker": "AAPL",
-            "precio_entrada": 342.01,
-            "acciones": 105.8011
-        },
-        {
-            "ticker": "MSFT",
-            "precio_entrada": 458.76,
-            "acciones": 78.8758
-        }
-    ],
-    "peak_flotante": 0.4827118256936948,
+    "capital_inicial": 108755.42,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[14:35:26] 🛡️ STOP LOSS: Cierre en GOOGL a -2.15% ($-808.47 USD).",
         "[15:00:38] 🛡️ STOP LOSS: Cierre en AAPL a -0.76% ($-286.82 USD).",
@@ -192,6 +181,10 @@
         {
             "Fecha": "21/12/2026",
             "Capital": 108555.14
+        },
+        {
+            "Fecha": "22/12/2026",
+            "Capital": 108755.42
         }
     ]
 }
