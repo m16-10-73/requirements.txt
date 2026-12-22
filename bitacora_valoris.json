@@ -1,34 +1,8 @@
 {
-    "capital_inicial": 99751.24,
+    "capital_inicial": 100962.05,
     "ganancia_cerrada": 0.0,
-    "posiciones": [
-        {
-            "ticker": "CVX",
-            "precio_entrada": 204.29,
-            "acciones": 97.6565
-        },
-        {
-            "ticker": "IBM",
-            "precio_entrada": 281.44,
-            "acciones": 70.8863
-        },
-        {
-            "ticker": "PFE",
-            "precio_entrada": 26.11,
-            "acciones": 764.0845
-        },
-        {
-            "ticker": "XOM",
-            "precio_entrada": 155.9,
-            "acciones": 127.9682
-        },
-        {
-            "ticker": "ABBV",
-            "precio_entrada": 287.33,
-            "acciones": 69.4332
-        }
-    ],
-    "peak_flotante": 1.2487897604183333,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
         "[15:01:24] 🛡️ STOP LOSS INDIVIDUAL: Cierre en CSCO a -5.44% ($-1082.59 USD). Posición liquidada a caja.",
@@ -217,6 +191,10 @@
         {
             "Fecha": "21/12/2026",
             "Capital": 99751.24
+        },
+        {
+            "Fecha": "22/12/2026",
+            "Capital": 100962.05
         }
     ]
 }
