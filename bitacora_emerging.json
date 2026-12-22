@@ -1,14 +1,8 @@
 {
-    "capital_inicial": 133483.67,
-    "ganancia_cerrada": -1729.372093966857,
-    "posiciones": [
-        {
-            "ticker": "SHOP",
-            "precio_entrada": 173.65,
-            "acciones": 153.7388
-        }
-    ],
-    "peak_flotante": 0.32939768848694967,
+    "capital_inicial": 131942.63,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en COIN a -4.39% ($-1066.38 USD).",
@@ -203,6 +197,10 @@
         {
             "Fecha": "21/12/2026",
             "Capital": 133483.67
+        },
+        {
+            "Fecha": "22/12/2026",
+            "Capital": 131942.63
         }
     ]
 }
