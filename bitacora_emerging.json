@@ -1,7 +1,33 @@
 {
     "capital_inicial": 133483.67,
     "ganancia_cerrada": 0.0,
-    "posiciones": [],
+    "posiciones": [
+        {
+            "ticker": "RBLX",
+            "precio_entrada": 78.08,
+            "acciones": 341.9151
+        },
+        {
+            "ticker": "U",
+            "precio_entrada": 54.13,
+            "acciones": 493.1966
+        },
+        {
+            "ticker": "SHOP",
+            "precio_entrada": 173.65,
+            "acciones": 153.7388
+        },
+        {
+            "ticker": "COIN",
+            "precio_entrada": 96.83,
+            "acciones": 275.7073
+        },
+        {
+            "ticker": "PLTR",
+            "precio_entrada": 207.04,
+            "acciones": 128.9448
+        }
+    ],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
