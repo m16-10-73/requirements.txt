@@ -1,12 +1,7 @@
 {
     "capital_inicial": 133483.67,
-    "ganancia_cerrada": -1445.5825609668575,
+    "ganancia_cerrada": -1729.372093966857,
     "posiciones": [
-        {
-            "ticker": "RBLX",
-            "precio_entrada": 78.08,
-            "acciones": 341.9151
-        },
         {
             "ticker": "SHOP",
             "precio_entrada": 173.65,
@@ -64,7 +59,8 @@
         "[14:38:06] 🛡️ SL (-1.00%): MARA a -4.66% ($-1233.60 USD).",
         "[15:14:13] 🛡️ SL (-1.00%): U a -2.90% ($-774.32 USD).",
         "[15:14:13] 🛡️ SL (-1.00%): COIN a -1.24% ($-330.85 USD).",
-        "[15:14:13] 🛡️ SL (-1.00%): PLTR a -1.28% ($-340.42 USD)."
+        "[15:14:13] 🛡️ SL (-1.00%): PLTR a -1.28% ($-340.42 USD).",
+        "[15:42:59] 🛡️ SL (-1.00%): RBLX a -1.06% ($-283.79 USD)."
     ],
     "ultimo_cierre_automatico": "21/12/2026",
     "historial_rendimiento": [
