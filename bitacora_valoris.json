@@ -1,34 +1,8 @@
 {
-    "capital_inicial": 100962.05,
+    "capital_inicial": 101506.08,
     "ganancia_cerrada": 0.0,
-    "posiciones": [
-        {
-            "ticker": "JNJ",
-            "precio_entrada": 254.42,
-            "acciones": 79.3664
-        },
-        {
-            "ticker": "PG",
-            "precio_entrada": 173.94,
-            "acciones": 116.0884
-        },
-        {
-            "ticker": "KO",
-            "precio_entrada": 93.28,
-            "acciones": 216.471
-        },
-        {
-            "ticker": "PEP",
-            "precio_entrada": 139.21,
-            "acciones": 145.05
-        },
-        {
-            "ticker": "MRK",
-            "precio_entrada": 136.19,
-            "acciones": 148.2665
-        }
-    ],
-    "peak_flotante": 0.6835977652173658,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
         "[15:01:24] 🛡️ STOP LOSS INDIVIDUAL: Cierre en CSCO a -5.44% ($-1082.59 USD). Posición liquidada a caja.",
@@ -221,6 +195,10 @@
         {
             "Fecha": "22/12/2026",
             "Capital": 100962.05
+        },
+        {
+            "Fecha": "23/12/2026",
+            "Capital": 101506.08
         }
     ]
 }
