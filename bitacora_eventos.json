@@ -1,24 +1,8 @@
 {
-    "capital_inicial": 116757.17,
+    "capital_inicial": 116924.64,
     "ganancia_cerrada": 0.0,
-    "posiciones": [
-        {
-            "ticker": "SPY",
-            "precio_entrada": 728.7,
-            "acciones": 53.4089
-        },
-        {
-            "ticker": "QQQ",
-            "precio_entrada": 669.19,
-            "acciones": 58.1585
-        },
-        {
-            "ticker": "DIA",
-            "precio_entrada": 497.12,
-            "acciones": 78.2891
-        }
-    ],
-    "peak_flotante": 0.2699040129109658,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:01:23] 📰 CORTE DE PÉRDIDA: Cierre en QQQ a -1.11% ($-437.68 USD).",
         "[14:35:20] 📰 CORTE DE PÉRDIDA: Cierre en XLE a -1.38% ($-541.09 USD).",
@@ -186,6 +170,10 @@
         {
             "Fecha": "22/12/2026",
             "Capital": 116757.17
+        },
+        {
+            "Fecha": "23/12/2026",
+            "Capital": 116924.64
         }
     ]
 }
