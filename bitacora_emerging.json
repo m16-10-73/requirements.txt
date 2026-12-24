@@ -1,7 +1,33 @@
 {
     "capital_inicial": 131420.51,
     "ganancia_cerrada": 0.0,
-    "posiciones": [],
+    "posiciones": [
+        {
+            "ticker": "MARA",
+            "precio_entrada": 4.77,
+            "acciones": 5510.2939
+        },
+        {
+            "ticker": "NVDA",
+            "precio_entrada": 140.81,
+            "acciones": 186.6636
+        },
+        {
+            "ticker": "AMD",
+            "precio_entrada": 487.62,
+            "acciones": 53.9028
+        },
+        {
+            "ticker": "RBLX",
+            "precio_entrada": 76.75,
+            "acciones": 342.4639
+        },
+        {
+            "ticker": "SHOP",
+            "precio_entrada": 178.48,
+            "acciones": 147.2664
+        }
+    ],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
