@@ -1,34 +1,8 @@
 {
-    "capital_inicial": 101506.08,
+    "capital_inicial": 102019.78,
     "ganancia_cerrada": 0.0,
-    "posiciones": [
-        {
-            "ticker": "AMGN",
-            "precio_entrada": 473.88,
-            "acciones": 42.8404
-        },
-        {
-            "ticker": "MRK",
-            "precio_entrada": 137.88,
-            "acciones": 147.2383
-        },
-        {
-            "ticker": "T",
-            "precio_entrada": 24.18,
-            "acciones": 839.5871
-        },
-        {
-            "ticker": "VZ",
-            "precio_entrada": 50.86,
-            "acciones": 399.1588
-        },
-        {
-            "ticker": "ABBV",
-            "precio_entrada": 290.74,
-            "acciones": 69.826
-        }
-    ],
-    "peak_flotante": 0.5060745943498273,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
         "[15:01:24] 🛡️ STOP LOSS INDIVIDUAL: Cierre en CSCO a -5.44% ($-1082.59 USD). Posición liquidada a caja.",
@@ -225,6 +199,10 @@
         {
             "Fecha": "23/12/2026",
             "Capital": 101506.08
+        },
+        {
+            "Fecha": "24/12/2026",
+            "Capital": 102019.78
         }
     ]
 }
