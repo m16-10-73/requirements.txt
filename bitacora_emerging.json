@@ -1,19 +1,8 @@
 {
-    "capital_inicial": 133143.69,
-    "ganancia_cerrada": -2657.3762812348473,
-    "posiciones": [
-        {
-            "ticker": "U",
-            "precio_entrada": 53.49,
-            "acciones": 497.8265
-        },
-        {
-            "ticker": "RBLX",
-            "precio_entrada": 77.61,
-            "acciones": 343.1096
-        }
-    ],
-    "peak_flotante": 0.5394893761958273,
+    "capital_inicial": 131204.61,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en COIN a -4.39% ($-1066.38 USD).",
@@ -225,6 +214,10 @@
         {
             "Fecha": "24/12/2026",
             "Capital": 133143.69
+        },
+        {
+            "Fecha": "28/12/2026",
+            "Capital": 131204.61
         }
     ]
 }
