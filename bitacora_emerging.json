@@ -1,6 +1,6 @@
 {
     "capital_inicial": 133143.69,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -2663.354505184947,
     "posiciones": [
         {
             "ticker": "U",
@@ -8,24 +8,9 @@
             "acciones": 497.8265
         },
         {
-            "ticker": "COIN",
-            "precio_entrada": 101.72,
-            "acciones": 261.7847
-        },
-        {
-            "ticker": "MARA",
-            "precio_entrada": 4.9,
-            "acciones": 5434.4362
-        },
-        {
             "ticker": "RBLX",
             "precio_entrada": 77.61,
             "acciones": 343.1096
-        },
-        {
-            "ticker": "SHOP",
-            "precio_entrada": 179.99,
-            "acciones": 147.9456
         }
     ],
     "peak_flotante": 0.0,
@@ -82,7 +67,10 @@
         "[15:14:13] 🛡️ SL (-1.00%): PLTR a -1.28% ($-340.42 USD).",
         "[15:42:59] 🛡️ SL (-1.00%): RBLX a -1.06% ($-283.79 USD).",
         "[15:24:58] 🛡️ SL (-1.00%): TSLA a -1.46% ($-384.23 USD).",
-        "[15:24:59] 🛡️ SL (-1.00%): COIN a -1.41% ($-371.04 USD)."
+        "[15:24:59] 🛡️ SL (-1.00%): COIN a -1.41% ($-371.04 USD).",
+        "[16:19:30] 🛡️ SL (-1.00%): COIN a -4.19% ($-1115.20 USD).",
+        "[16:19:30] 🛡️ SL (-1.00%): MARA a -2.78% ($-739.63 USD).",
+        "[16:19:30] 🛡️ SL (-1.00%): SHOP a -3.04% ($-808.52 USD)."
     ],
     "ultimo_cierre_automatico": "23/12/2026",
     "historial_rendimiento": [
