@@ -1,24 +1,8 @@
 {
-    "capital_inicial": 102019.78,
-    "ganancia_cerrada": -359.5893683508266,
-    "posiciones": [
-        {
-            "ticker": "PEP",
-            "precio_entrada": 141.93,
-            "acciones": 143.7607
-        },
-        {
-            "ticker": "UNH",
-            "precio_entrada": 350.35,
-            "acciones": 58.2388
-        },
-        {
-            "ticker": "WMT",
-            "precio_entrada": 124.71,
-            "acciones": 163.6112
-        }
-    ],
-    "peak_flotante": 0.24269504673487396,
+    "capital_inicial": 101786.32,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
         "[15:01:24] 🛡️ STOP LOSS INDIVIDUAL: Cierre en CSCO a -5.44% ($-1082.59 USD). Posición liquidada a caja.",
@@ -221,6 +205,10 @@
         {
             "Fecha": "24/12/2026",
             "Capital": 102019.78
+        },
+        {
+            "Fecha": "28/12/2026",
+            "Capital": 101786.32
         }
     ]
 }
