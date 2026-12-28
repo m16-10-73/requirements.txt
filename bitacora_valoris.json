@@ -1,21 +1,11 @@
 {
     "capital_inicial": 102019.78,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -359.5893683508266,
     "posiciones": [
-        {
-            "ticker": "CSCO",
-            "precio_entrada": 133.23,
-            "acciones": 153.1484
-        },
         {
             "ticker": "PEP",
             "precio_entrada": 141.93,
             "acciones": 143.7607
-        },
-        {
-            "ticker": "IBM",
-            "precio_entrada": 284.53,
-            "acciones": 71.7111
         },
         {
             "ticker": "UNH",
@@ -74,7 +64,9 @@
         "[14:55:26] 🛡️ SL (-0.75%): PEP a -1.64% ($-327.28 USD).",
         "[14:55:26] 🛡️ SL (-0.75%): MRK a -0.90% ($-180.23 USD).",
         "[14:47:45] 🛡️ SL (-0.75%): ABBV a -1.17% ($-231.58 USD).",
-        "[14:47:46] 🛡️ SL (-0.75%): IBM a -0.75% ($-149.26 USD)."
+        "[14:47:46] 🛡️ SL (-0.75%): IBM a -0.75% ($-149.26 USD).",
+        "[16:19:26] 🛡️ SL (-0.75%): CSCO a -0.91% ($-185.33 USD).",
+        "[16:19:26] 🛡️ SL (-0.75%): IBM a -0.85% ($-174.26 USD)."
     ],
     "ultimo_cierre_automatico": "23/12/2026",
     "historial_rendimiento": [
