@@ -1,12 +1,7 @@
 {
     "capital_inicial": 117556.25,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -410.0149269017338,
     "posiciones": [
-        {
-            "ticker": "XLC",
-            "precio_entrada": 118.03,
-            "acciones": 331.9954
-        },
         {
             "ticker": "XLF",
             "precio_entrada": 56.1,
@@ -39,7 +34,8 @@
         "[18:01:51] 🛡️ SL (-1.00%): XLU a -1.19% ($-457.93 USD).",
         "[17:20:26] 🛡️ SL (-1.00%): XLC a -1.45% ($-551.63 USD).",
         "[16:57:53] 🛡️ SL (-1.00%): XLV a -1.21% ($-456.75 USD).",
-        "[19:29:38] 🛡️ SL (-1.00%): XLI a -1.30% ($-488.56 USD)."
+        "[19:29:38] 🛡️ SL (-1.00%): XLI a -1.30% ($-488.56 USD).",
+        "[16:19:33] 🛡️ SL (-1.00%): XLC a -1.05% ($-410.01 USD)."
     ],
     "ultimo_cierre_automatico": "23/12/2026",
     "historial_rendimiento": [
