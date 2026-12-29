@@ -1,16 +1,11 @@
 {
     "capital_inicial": 131204.61,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -742.1678273369035,
     "posiciones": [
         {
             "ticker": "RBLX",
             "precio_entrada": 78.48,
             "acciones": 334.3644
-        },
-        {
-            "ticker": "MARA",
-            "precio_entrada": 4.95,
-            "acciones": 5301.1966
         },
         {
             "ticker": "AMD",
@@ -85,7 +80,8 @@
         "[15:24:59] 🛡️ SL (-1.00%): COIN a -1.41% ($-371.04 USD).",
         "[16:19:32] 🛡️ SL (-1.00%): COIN a -4.19% ($-1115.20 USD).",
         "[16:19:32] 🛡️ SL (-1.00%): MARA a -2.76% ($-733.65 USD).",
-        "[16:19:32] 🛡️ SL (-1.00%): SHOP a -3.04% ($-808.52 USD)."
+        "[16:19:32] 🛡️ SL (-1.00%): SHOP a -3.04% ($-808.52 USD).",
+        "[16:14:27] 🛡️ SL (-1.00%): MARA a -2.83% ($-742.17 USD)."
     ],
     "ultimo_cierre_automatico": "23/12/2026",
     "historial_rendimiento": [
