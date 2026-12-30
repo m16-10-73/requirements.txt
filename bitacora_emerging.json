@@ -1,6 +1,6 @@
 {
     "capital_inicial": 130298.54,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -1024.7302504782087,
     "posiciones": [
         {
             "ticker": "PLTR",
@@ -8,24 +8,9 @@
             "acciones": 121.3152
         },
         {
-            "ticker": "SHOP",
-            "precio_entrada": 180.22,
-            "acciones": 144.5994
-        },
-        {
-            "ticker": "U",
-            "precio_entrada": 54.19,
-            "acciones": 480.9226
-        },
-        {
             "ticker": "TSLA",
             "precio_entrada": 388.32,
             "acciones": 67.1088
-        },
-        {
-            "ticker": "AMD",
-            "precio_entrada": 482.07,
-            "acciones": 54.0579
         }
     ],
     "peak_flotante": 0.014560035408315526,
@@ -86,7 +71,10 @@
         "[16:19:32] 🛡️ SL (-1.00%): COIN a -4.19% ($-1115.20 USD).",
         "[16:19:32] 🛡️ SL (-1.00%): MARA a -2.76% ($-733.65 USD).",
         "[16:19:32] 🛡️ SL (-1.00%): SHOP a -3.04% ($-808.52 USD).",
-        "[16:14:27] 🛡️ SL (-1.00%): MARA a -2.83% ($-742.17 USD)."
+        "[16:14:27] 🛡️ SL (-1.00%): MARA a -2.83% ($-742.17 USD).",
+        "[16:21:59] 🛡️ SL (-1.00%): SHOP a -1.34% ($-350.02 USD).",
+        "[16:21:59] 🛡️ SL (-1.00%): U a -1.40% ($-365.50 USD).",
+        "[16:22:00] 🛡️ SL (-1.00%): AMD a -1.19% ($-309.21 USD)."
     ],
     "ultimo_cierre_automatico": "29/12/2026",
     "historial_rendimiento": [
