@@ -1,7 +1,33 @@
 {
     "capital_inicial": 130298.54,
     "ganancia_cerrada": 0.0,
-    "posiciones": [],
+    "posiciones": [
+        {
+            "ticker": "PLTR",
+            "precio_entrada": 214.81,
+            "acciones": 121.3152
+        },
+        {
+            "ticker": "SHOP",
+            "precio_entrada": 180.22,
+            "acciones": 144.5994
+        },
+        {
+            "ticker": "U",
+            "precio_entrada": 54.19,
+            "acciones": 480.9226
+        },
+        {
+            "ticker": "TSLA",
+            "precio_entrada": 388.32,
+            "acciones": 67.1088
+        },
+        {
+            "ticker": "AMD",
+            "precio_entrada": 482.07,
+            "acciones": 54.0579
+        }
+    ],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
