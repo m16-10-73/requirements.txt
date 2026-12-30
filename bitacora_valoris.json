@@ -1,29 +1,8 @@
 {
-    "capital_inicial": 101949.57,
-    "ganancia_cerrada": -155.10739041870033,
-    "posiciones": [
-        {
-            "ticker": "IBM",
-            "precio_entrada": 287.71,
-            "acciones": 70.8684
-        },
-        {
-            "ticker": "PFE",
-            "precio_entrada": 26.75,
-            "acciones": 762.0974
-        },
-        {
-            "ticker": "VZ",
-            "precio_entrada": 51.53,
-            "acciones": 395.6902
-        },
-        {
-            "ticker": "MCD",
-            "precio_entrada": 290.12,
-            "acciones": 70.2808
-        }
-    ],
-    "peak_flotante": 0.03743103436935227,
+    "capital_inicial": 101433.53,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
+    "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
         "[15:01:24] 🛡️ STOP LOSS INDIVIDUAL: Cierre en CSCO a -5.44% ($-1082.59 USD). Posición liquidada a caja.",
@@ -236,6 +215,10 @@
         {
             "Fecha": "29/12/2026",
             "Capital": 101949.57
+        },
+        {
+            "Fecha": "30/12/2026",
+            "Capital": 101433.53
         }
     ]
 }
