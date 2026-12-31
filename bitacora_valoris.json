@@ -1,22 +1,7 @@
 {
     "capital_inicial": 101433.53,
-    "ganancia_cerrada": 0.0,
+    "ganancia_cerrada": -977.4608627627069,
     "posiciones": [
-        {
-            "ticker": "CSCO",
-            "precio_entrada": 137.38,
-            "acciones": 147.6685
-        },
-        {
-            "ticker": "IBM",
-            "precio_entrada": 285.59,
-            "acciones": 71.0344
-        },
-        {
-            "ticker": "VZ",
-            "precio_entrada": 51.23,
-            "acciones": 395.9927
-        },
         {
             "ticker": "PFE",
             "precio_entrada": 26.55,
@@ -78,7 +63,10 @@
         "[16:19:26] 🛡️ SL (-0.75%): CSCO a -0.91% ($-185.33 USD).",
         "[16:19:26] 🛡️ SL (-0.75%): IBM a -0.85% ($-174.26 USD).",
         "[15:29:51] 🛡️ SL (-0.75%): KO a -0.79% ($-160.95 USD).",
-        "[16:21:56] 🛡️ SL (-0.75%): CSCO a -0.76% ($-155.11 USD)."
+        "[16:21:56] 🛡️ SL (-0.75%): CSCO a -0.76% ($-155.11 USD).",
+        "[15:52:45] 🛡️ SL (-0.75%): CSCO a -1.84% ($-373.60 USD).",
+        "[15:52:45] 🛡️ SL (-0.75%): IBM a -1.97% ($-399.92 USD).",
+        "[15:52:45] 🛡️ SL (-0.75%): VZ a -1.01% ($-203.94 USD)."
     ],
     "ultimo_cierre_automatico": "29/12/2026",
     "historial_rendimiento": [
