@@ -1,6 +1,6 @@
 {
-    "capital_inicial": 101433.53,
-    "ganancia_cerrada": -1334.519650115859,
+    "capital_inicial": 100099.01,
+    "ganancia_cerrada": 0.0,
     "posiciones": [],
     "peak_flotante": 0.0,
     "historial_alertas": [
@@ -224,6 +224,10 @@
         {
             "Fecha": "30/12/2026",
             "Capital": 101433.53
+        },
+        {
+            "Fecha": "31/12/2026",
+            "Capital": 100099.01
         }
     ]
 }
