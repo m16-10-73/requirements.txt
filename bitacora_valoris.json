@@ -1,13 +1,7 @@
 {
     "capital_inicial": 101433.53,
-    "ganancia_cerrada": -1132.0345175243056,
-    "posiciones": [
-        {
-            "ticker": "PFE",
-            "precio_entrada": 26.55,
-            "acciones": 764.0944
-        }
-    ],
+    "ganancia_cerrada": -1334.519650115859,
+    "posiciones": [],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:10] 🛡️ STOP LOSS INDIVIDUAL: Cierre en IBM a -1.08% ($-214.69 USD). Posición liquidada a caja.",
@@ -62,7 +56,8 @@
         "[15:52:45] 🛡️ SL (-0.75%): CSCO a -1.84% ($-373.60 USD).",
         "[15:52:45] 🛡️ SL (-0.75%): IBM a -1.97% ($-399.92 USD).",
         "[15:52:45] 🛡️ SL (-0.75%): VZ a -1.01% ($-203.94 USD).",
-        "[15:52:55] 🛡️ SL (-0.75%): MCD a -0.76% ($-154.57 USD)."
+        "[15:52:55] 🛡️ SL (-0.75%): MCD a -0.76% ($-154.57 USD).",
+        "[17:40:44] 🛡️ SL (-0.75%): PFE a -1.00% ($-202.49 USD)."
     ],
     "ultimo_cierre_automatico": "29/12/2026",
     "historial_rendimiento": [
