@@ -1,13 +1,7 @@
 {
-    "capital_inicial": 128777.4,
-    "ganancia_cerrada": -1682.0742595947258,
-    "posiciones": [
-        {
-            "ticker": "TSLA",
-            "precio_entrada": 387.54,
-            "acciones": 66.4589
-        }
-    ],
+    "capital_inicial": 127032.85,
+    "ganancia_cerrada": 0.0,
+    "posiciones": [],
     "peak_flotante": 0.0,
     "historial_alertas": [
         "[15:29:06] ⚡ STOP LOSS EMERGING: Cierre en MARA a -7.11% ($-1729.35 USD).",
@@ -241,6 +235,10 @@
         {
             "Fecha": "30/12/2026",
             "Capital": 128777.4
+        },
+        {
+            "Fecha": "31/12/2026",
+            "Capital": 127032.85
         }
     ]
 }
